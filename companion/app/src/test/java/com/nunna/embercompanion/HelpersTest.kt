@@ -102,9 +102,15 @@ class HelpersTest {
         assertEquals(Message.Tr("them", "la gare est la", "[fr>en] la gare est la"), sent[1])
         assertEquals("en", spoken[1].second)
         assertNotNull(flow.run("me", FloatArray(10), "en", "fr").error)
-        assertEquals(2, sent.size)
+        // every error now reaches the watch too (2026-11-22: it used to stay on the phone, Translate looked dead)
+        assertEquals(3, sent.size)
+        assertTrue((sent[2] as Message.Tr).dst.startsWith("TR-01"))
         val failing = TranslateFlow({ _, _ -> throw IllegalStateException("x") }, { t, _, _ -> t }, { _, _ -> }, { sent += it })
         assertTrue(failing.run("me", audio, "en", "fr").error!!.startsWith("TR-02"))
+        assertTrue((sent.last() as Message.Tr).dst.startsWith("TR-02"))
+        val noModel = TranslateFlow({ _, _ -> "bonjour" }, { _, _, _ -> throw IllegalStateException("no model") }, { _, _ -> }, { sent += it })
+        assertTrue(noModel.run("them", audio, "en", "fr").error!!.startsWith("TR-04"))
+        assertEquals(Message.Tr("them", "bonjour", (sent.last() as Message.Tr).dst), sent.last())
         b.hashCode()
     }
 }

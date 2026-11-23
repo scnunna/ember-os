@@ -16,7 +16,17 @@ class TranslateFlow(
     private val speak: suspend (text: String, lang: String) -> Unit,
     private val send: (Message) -> Unit,
 ) {
+    /**
+     * Every outcome reaches the watch. (Bug found 2026-11-22: errors stayed on the phone, so the watch kept showing
+     * "Hold a button and speak." and Translate looked dead.) An error is sent as a tr message with the TR code as dst.
+     */
     suspend fun run(side: String, samples16k: FloatArray, myLang: String, theirLang: String): TranslateResult {
+        val r = runInner(side, samples16k, myLang, theirLang)
+        if (r.error != null && r.translated.isEmpty()) send(Message.Tr(side, r.heard, r.error))
+        return r
+    }
+
+    private suspend fun runInner(side: String, samples16k: FloatArray, myLang: String, theirLang: String): TranslateResult {
         val from = if (side == "me") myLang else theirLang
         val to = if (side == "me") theirLang else myLang
         if (samples16k.size < 16000 / 5) return TranslateResult(side, "", "", "TR-01: That was too short. Hold the button and speak a little longer.")
@@ -25,6 +35,7 @@ class TranslateFlow(
         }
         if (heard.isBlank()) return TranslateResult(side, "", "", "TR-03: I did not hear any words. Try again, a bit closer to the microphone.")
         val out = try { translate(heard, from, to).trim() } catch (e: Exception) {
+            if (e.message?.startsWith("TR-") == true) return TranslateResult(side, heard, "", e.message)   // e.g. TR-06 model missing
             return TranslateResult(side, heard, "", "TR-04: Could not translate. Check that the translation model (Gemma) is downloaded: Travel translate > download (via Ember Gateway).")
         }
         send(Message.Tr(side, heard, out))

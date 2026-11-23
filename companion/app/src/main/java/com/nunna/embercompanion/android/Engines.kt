@@ -146,9 +146,10 @@ class LlmRuntime(private val ctx: Context, private val modelPath: () -> String?)
     }
 }
 
-class LlmTranslator(private val llm: LlmRuntime) : Translator {
+class LlmTranslator(private val llm: LlmRuntime, private val modelReady: () -> Boolean = { true }) : Translator {
     override suspend fun translate(text: String, from: String, to: String): String {
         if (from == to) return text
+        if (!modelReady()) throw IllegalStateException(Errors.TR_PACK)   // shown on the watch as TR-06
         val p = Prompts.translate(text, Languages.name(from), Languages.name(to))
         return Prompts.cleanTranslation(llm.generate(p.system, p.user))
     }

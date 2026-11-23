@@ -34,6 +34,9 @@ static void refresh(lv_timer_t *t)
         snprintf(b, sizeof(b), "%s   " LV_SYMBOL_SHUFFLE "   %s", me, them);
         lv_label_set_text(s_pair, b);
         lv_label_set_text(s_dst, dst[0] ? dst : "Hold a button and speak.");
+        bool err = !strncmp(dst, "TR-", 3);           // the phone's error ("TR-06: model missing ...")
+        lv_obj_set_style_text_font(s_dst, err ? &lv_font_montserrat_20 : &lv_font_montserrat_28, 0);
+        lv_obj_set_style_text_color(s_dst, lv_color_hex(err ? 0xFFC857 : 0xFFFFFF), 0);
         lv_label_set_text(s_src, src);
         snprintf(b, sizeof(b), "Hold: Me\n%s", me); lv_label_set_text(s_me_lbl, b);
         snprintf(b, sizeof(b), "Hold: Them\n%s", them); lv_label_set_text(s_them_lbl, b);

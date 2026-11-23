@@ -396,6 +396,17 @@ static void run_line(char *l)
     else if (!strncmp(l, "face", 4)) { bsp_display_lock(0); launcher_wake(); launcher_face(); bsp_display_unlock(); vTaskDelay(pdMS_TO_TICKS(1300)); printf("CMD face state=%d\n", launcher_state()); }
     else if (sscanf(l, "tapall %d", &n) == 1) cmd_tapall(n);
     else if (!strncmp(l, "labels", 6)) cmd_labels();
+    else if (sscanf(l, "hit %d %d", &h, &m) == 2) {             // which object would a touch at x,y land on?
+        bsp_display_lock(0);
+        lv_point_t p = {h, m};
+        lv_obj_t *top = lv_display_get_layer_top(NULL), *sys = lv_display_get_layer_sys(NULL);
+        lv_obj_t *ht = lv_indev_search_obj(top, &p), *hs = lv_indev_search_obj(sys, &p), *ha = lv_indev_search_obj(lv_screen_active(), &p);
+        printf("CMD hit top_children=%u top_clickable=%d sys_children=%u hit_top=%p hit_sys=%p hit_screen=%p screen_children=%u indev_enabled=%d\n",
+               (unsigned)lv_obj_get_child_count(top), lv_obj_has_flag(top, LV_OBJ_FLAG_CLICKABLE), (unsigned)lv_obj_get_child_count(sys),
+               (void *)ht, (void *)hs, (void *)ha, (unsigned)lv_obj_get_child_count(lv_screen_active()),
+               bsp_display_get_input_dev() ? lv_indev_get_read_timer(bsp_display_get_input_dev()) != NULL : -1);
+        bsp_display_unlock();
+    }
     else if (sscanf(l, "tap %d %d", &h, &m) == 2) { tap(h, m); printf("CMD tap done state=%d app=%d\n", launcher_state(), launcher_cur()); }
     else if (sscanf(l, "launch %d", &n) == 1) {                  // open app n and STAY in it (built-ins 0..8, scripts after)
         bsp_display_lock(0); launcher_wake(); launcher_home(); bsp_display_unlock();

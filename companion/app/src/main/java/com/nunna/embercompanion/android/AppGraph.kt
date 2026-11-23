@@ -106,7 +106,7 @@ object AppGraph {
         llm = LlmRuntime(app) { llmModels.path() }
         stt = SherpaStt { models }
         ringer = Ringer(app); tts = Tts(app)
-        translator = LlmTranslator(llm)
+        translator = LlmTranslator(llm) { llmModels.path() != null }
         val ciPersist = CheckinPersistence(app)
         checkins = CheckinLog(ciPersist.load(), { ciPersist.save(it) })
         link = LinkController(
