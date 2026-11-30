@@ -69,7 +69,7 @@ fun SettingsScreen(go: (Screen) -> Unit, onBack: () -> Unit) {
                     Text(m.name + if (AppGraph.sttStores.getValue(m.id).installed()) " (downloaded)" else "")
                 }
             }
-            ModelCard()
+            ModelCard(sttId)
         }
         LlmModelCard("Used for travel translation and for better meeting summaries. Without it, summaries use the simple built-in method and translation is unavailable.")
         InfoCard("Already have a model file?") {

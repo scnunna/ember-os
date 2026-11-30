@@ -36,9 +36,9 @@ fun DownloadBlock(state: DownloadState, sizeText: String, onDownload: () -> Unit
 }
 
 @Composable
-fun ModelCard() {
+fun ModelCard(id: String = AppGraph.prefs.sttModelId) {
     val scope = rememberCoroutineScope()
-    val store = AppGraph.models
+    val store = AppGraph.sttStores.getValue(id) // follows the picked model (the card used to keep showing the old one)
     val st by store.state.collectAsState()
     InfoCard("Speech model: ${store.spec.name}") {
         Text("Needed once to turn speech into text. It downloads through Amber Gateway, which shows you the exact address first. After that it works offline.")
