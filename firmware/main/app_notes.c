@@ -1,4 +1,4 @@
-// Notes: meeting summaries + action items sent back by the Ember Companion app (Ember Link "note" messages,
+// Notes: meeting summaries + action items sent back by the Amber Companion app (Ember Link "note" messages,
 // stored as /flash/notes/<recording>.json). Tap a note to read it; long-press "Delete" to remove it.
 #include <stdio.h>
 #include <string.h>
@@ -102,7 +102,7 @@ static void build_list(void)
     qsort(s_names, s_n, sizeof(s_names[0]), cmp_desc);     // recording names start with a timestamp: newest first
     if (!s_n) {
         lv_obj_t *l = ui_label(s_list, &lv_font_montserrat_20, C_DIM,
-            "No notes yet.\n\n1. Record a meeting\n   (double-press BOOT)\n2. In Ember Companion:\n   Recordings > Transcribe\n3. Send to watch");
+            "No notes yet.\n\n1. Record a meeting\n   (double-press BOOT)\n2. In Amber Companion:\n   Recordings > Transcribe\n3. Send to watch");
         lv_obj_set_pos(l, 16, 10);
         return;
     }

@@ -1,5 +1,5 @@
 // Translate: push-to-talk conversation mode. HOLD "Me" or "Them" and speak; the watch streams the audio to the
-// Ember Companion app, which recognises, translates (offline) and speaks it, and sends the text back here in
+// Amber Companion app, which recognises, translates (offline) and speaks it, and sends the text back here in
 // large type so the other person can read it.
 #include <stdio.h>
 #include <string.h>
@@ -42,7 +42,7 @@ static void refresh(lv_timer_t *t)
         snprintf(b, sizeof(b), "Hold: Them\n%s", them); lv_label_set_text(s_them_lbl, b);
     }
     if (link_ptt_active()) lv_label_set_text(s_status, LV_SYMBOL_AUDIO "  listening... release to translate");
-    else if (!link_ready()) lv_label_set_text(s_status, "Open Ember Companion on your phone");
+    else if (!link_ready()) lv_label_set_text(s_status, "Open Amber Companion on your phone");
     else lv_label_set_text(s_status, "Phone connected - works offline");
 }
 

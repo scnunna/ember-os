@@ -24,7 +24,7 @@ class HealthPrivacyActivity : Activity() {
         val t = TextView(this)
         t.setPadding(48, 96, 48, 48)
         t.textSize = 16f
-        t.text = "Ember Companion only writes the daily step counts that your watch reports. " +
+        t.text = "Amber Companion only writes the daily step counts that your watch reports. " +
             "It never reads your health data and never sends anything off your phone."
         setContentView(t)
     }

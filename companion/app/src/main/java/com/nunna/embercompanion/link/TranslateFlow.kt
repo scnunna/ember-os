@@ -36,7 +36,7 @@ class TranslateFlow(
         if (heard.isBlank()) return TranslateResult(side, "", "", "TR-03: I did not hear any words. Try again, a bit closer to the microphone.")
         val out = try { translate(heard, from, to).trim() } catch (e: Exception) {
             if (e.message?.startsWith("TR-") == true) return TranslateResult(side, heard, "", e.message)   // e.g. TR-06 model missing
-            return TranslateResult(side, heard, "", "TR-04: Could not translate. Check that the translation model (Gemma) is downloaded: Travel translate > download (via Ember Gateway).")
+            return TranslateResult(side, heard, "", "TR-04: Could not translate. Check that the translation model (Gemma) is downloaded: Travel translate > download (via Amber Gateway).")
         }
         send(Message.Tr(side, heard, out))
         val speakErr = try { speak(out, to); null } catch (e: Exception) {

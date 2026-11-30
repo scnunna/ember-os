@@ -85,7 +85,7 @@ object Transfers {
         expected: Long, dest: File, onProgress: (Int) -> Unit,
     ): Long {
         val url = GatewayPolicy.watchUrl(ip, name, token) ?: throw TransferException(Contract.NOT_ALLOWED, "Not a valid watch address")
-        if (!hasWifiPermission(ctx)) throw TransferException(Contract.WIFI_JOIN, "Wi-Fi permission is missing in Ember Gateway")
+        if (!hasWifiPermission(ctx)) throw TransferException(Contract.WIFI_JOIN, "Wi-Fi permission is missing in Amber Gateway")
         val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val spec = WifiNetworkSpecifier.Builder().setSsid(ssid).setWpa2Passphrase(pass).build()
         val req = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).setNetworkSpecifier(spec).build()

@@ -12,10 +12,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- NO INTERNET PERMISSION HERE, on purpose (S5). Downloads and the watch Wi-Fi go through the separate Ember Gateway app. -->
+    <!-- NO INTERNET PERMISSION HERE, on purpose (S5). Downloads and the watch Wi-Fi go through the separate Amber Gateway app. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
-    <!-- Lets this app talk to Ember Gateway. The permission is defined by the Gateway and is signature-only. -->
+    <!-- Lets this app talk to Amber Gateway. The permission is defined by the Gateway and is signature-only. -->
     <uses-permission android:name="com.nunna.embergateway.permission.USE" />
     <!-- Phone-only translate mode -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />

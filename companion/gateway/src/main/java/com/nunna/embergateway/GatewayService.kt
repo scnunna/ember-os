@@ -25,7 +25,7 @@ import java.io.File
 import java.util.UUID
 
 /**
- * Bound service (Messenger). Protected by a signature permission, so only Ember Companion can bind.
+ * Bound service (Messenger). Protected by a signature permission, so only Amber Companion can bind.
  * Every request is classified by [GatewayPolicy], logged, and either run, sent to the approval screen, or refused.
  */
 class GatewayService : Service() {
@@ -92,7 +92,7 @@ class GatewayService : Service() {
     /** Life OS calls (today, checkins, amber, inbox, inbox ack): classified by [GatewayPolicy], logged, no redirects, never needs a tap. */
     private suspend fun runLifeOs(what: Int, id: String, b: Bundle, to: Messenger?) {
         val cfg = GatewayStore.lifeOs.value
-        if (cfg == null) { lifeOsResult(to, id, Contract.NOT_CONFIGURED, "Set up the Life OS link in Ember Gateway"); return }
+        if (cfg == null) { lifeOsResult(to, id, Contract.NOT_CONFIGURED, "Set up the Life OS link in Amber Gateway"); return }
         val body = b.getString(Contract.K_BODY)
         val method: String; val url: String; val sendBody: String?
         when (what) {

@@ -12,7 +12,7 @@ import java.io.File
 import java.util.Locale
 import java.util.UUID
 
-/** A speech model the user may download (through Ember Gateway). The checksums were computed from the official release files. */
+/** A speech model the user may download (through Amber Gateway). The checksums were computed from the official release files. */
 data class SpeechModelSpec(
     val id: String, val name: String, val url: String, val sizeBytes: Long, val sha256: String,
     val prefix: String, val diskMb: Int,
@@ -37,7 +37,7 @@ object SpeechModels {
 
 sealed interface DownloadState {
     data object Idle : DownloadState
-    /** Waiting for you to tap Approve in Ember Gateway. */
+    /** Waiting for you to tap Approve in Amber Gateway. */
     data object WaitingApproval : DownloadState
     data class Running(val percent: Int) : DownloadState
     data object Unpacking : DownloadState

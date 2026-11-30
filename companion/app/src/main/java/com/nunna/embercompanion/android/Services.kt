@@ -104,7 +104,7 @@ class LinkService : Service() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val b = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("Ember Companion")
+            .setContentTitle("Amber Companion")
             .setContentText(text)
             .setContentIntent(open)
             .setOngoing(true)

@@ -1,6 +1,6 @@
 package com.nunna.embershared
 
-/** The contract between Ember Companion (no internet) and Ember Gateway (the only app with internet). */
+/** The contract between Amber Companion (no internet) and Amber Gateway (the only app with internet). */
 object Contract {
     const val COMPANION_PACKAGE = "com.nunna.embercompanion"
     const val GATEWAY_PACKAGE = "com.nunna.embergateway"
@@ -67,6 +67,6 @@ object Contract {
     const val HASH_MISMATCH = "HASH_MISMATCH"
     const val IO_ERROR = "IO_ERROR"
     const val CANCELLED = "CANCELLED"
-    const val NOT_CONFIGURED = "NOT_CONFIGURED" // Life OS link not set up in Ember Gateway
+    const val NOT_CONFIGURED = "NOT_CONFIGURED" // Life OS link not set up in Amber Gateway
     const val OFFLINE = "OFFLINE"               // could not reach the Life OS host
 }

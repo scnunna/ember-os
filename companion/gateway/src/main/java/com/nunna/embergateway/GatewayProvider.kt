@@ -9,7 +9,7 @@ import java.io.File
 import java.io.FileNotFoundException
 
 /**
- * Hands finished downloads to Ember Companion as content://com.nunna.embergateway.files/out/<id>.
+ * Hands finished downloads to Amber Companion as content://com.nunna.embergateway.files/out/<id>.
  * The manifest protects the whole provider with the signature permission. Files are read-only and can be deleted
  * by the client once it has copied them.
  */

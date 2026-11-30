@@ -2,7 +2,7 @@ package com.nunna.embershared
 
 import java.net.URI
 
-/** The Life OS link the owner types into Ember Gateway: https base URL on the tailnet + a per-watch device token. */
+/** The Life OS link the owner types into Amber Gateway: https base URL on the tailnet + a per-watch device token. */
 data class LifeOsConfig(val base: String, val token: String) {
     val host: String get() = URI(base).host
 }

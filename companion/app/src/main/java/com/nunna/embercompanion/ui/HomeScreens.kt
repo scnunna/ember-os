@@ -64,7 +64,7 @@ fun HomeScreen(go: (Screen) -> Unit) {
         if (n.isNotEmpty()) perms.launch(n) else if (paired) startLink() else doPair()
     }
 
-    Page("Ember Companion", null) {
+    Page("Amber Companion", null) {
         CrashCard()
         if (ringing) Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
             Row(Modifier.padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {

@@ -54,7 +54,7 @@ static void ago(uint32_t last_min, char *out, size_t n)
     else snprintf(out, n, "seen %d days ago", d / 1440);
 }
 
-// ---- Ember Companion notifications: newest one with quick-reply buttons ----
+// ---- Amber Companion notifications: newest one with quick-reply buttons ----
 static lv_obj_t *s_rep[4];
 static int s_rep_id = -999;
 static void reply_cb(lv_event_t *e)
@@ -101,7 +101,7 @@ static void use_cb(lv_event_t *e)
     em_dev_t d;
     if (!devices_get(s_sel, &d)) return;
     devices_prefer(s_sel);
-    char b[96]; snprintf(b, sizeof(b), "Waiting for %s\n(open Bluetooth or Ember Companion on it)", devices_label(&d));
+    char b[96]; snprintf(b, sizeof(b), "Waiting for %s\n(open Bluetooth or Amber Companion on it)", devices_label(&d));
     ui_msg(b);
     panel_close_cb(e);
 }
@@ -173,7 +173,7 @@ static void panel_build(void)
         em_dev_t d; devices_get(i, &d);
         bool bonded = devices_bonded(i);
         char st[40];
-        if (i == cur) snprintf(st, sizeof(st), link_ready() ? "connected - Ember Companion" : "connected");
+        if (i == cur) snprintf(st, sizeof(st), link_ready() ? "connected - Amber Companion" : "connected");
         else if (!bonded) snprintf(st, sizeof(st), "needs pairing again");
         else ago(d.last_min, st, sizeof(st));
         char line[80]; snprintf(line, sizeof(line), "%s\n%s", devices_label(&d), st);
@@ -213,7 +213,7 @@ static void refresh(lv_timer_t *t)
     else if (ble_pair_window_open()) { snprintf(b, sizeof(b), "Adding a device (2 min)"); snprintf(sub, sizeof(sub), "on it pick %s, type the code shown here", ble_name()); }
     else if (cur >= 0 && devices_get(cur, &d)) {
         snprintf(b, sizeof(b), "%s", devices_label(&d));
-        snprintf(sub, sizeof(sub), link_ready() ? "Connected - Ember Companion running" : "Connected - open Ember Companion for notifications");
+        snprintf(sub, sizeof(sub), link_ready() ? "Connected - Amber Companion running" : "Connected - open Amber Companion for notifications");
     } else if (ble_connected()) snprintf(b, sizeof(b), "Connecting...");
     else if (devices_count() && devices_get(0, &d)) {
         int last = 0; em_dev_t x;
@@ -238,7 +238,7 @@ static void refresh(lv_timer_t *t)
         strncat(b, line, sizeof(b) - strlen(b) - 1);
         shown++;
     }
-    lv_label_set_text(s_notifs, shown ? b : "No notifications yet.\nThey appear here when Ember Companion\nforwards them from your phone.");
+    lv_label_set_text(s_notifs, shown ? b : "No notifications yet.\nThey appear here when Amber Companion\nforwards them from your phone.");
     ble_notif_mark_seen();
 wifi:
     lv_label_set_text(s_wifi_btn_lbl, wifi_ap_active() ? "Wi-Fi hotspot: ON" : "Wi-Fi hotspot: OFF");

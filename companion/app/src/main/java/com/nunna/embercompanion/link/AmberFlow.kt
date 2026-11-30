@@ -11,7 +11,7 @@ import kotlinx.serialization.json.*
 /** One line of the conversation shown on the phone. [fromAmber] false = what the owner said or typed. */
 data class AmberLine(val id: String, val fromAmber: Boolean, val text: String, val atMs: Long, val error: Boolean = false)
 
-/** What Life OS offers for the Amber conversation. The real one goes through Ember Gateway. */
+/** What Life OS offers for the Amber conversation. The real one goes through Amber Gateway. */
 interface AmberApi {
     suspend fun send(bodyJson: String): LifeOsResult
     suspend fun inbox(): LifeOsResult

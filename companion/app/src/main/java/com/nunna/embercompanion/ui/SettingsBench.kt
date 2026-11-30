@@ -45,10 +45,10 @@ fun SettingsScreen(go: (Screen) -> Unit, onBack: () -> Unit) {
         }
     }
     Page("Settings", onBack) {
-        InfoCard("Ember Gateway (internet)") {
-            Text("This app has no internet permission at all. Downloads go through the separate Ember Gateway app, which asks you first and keeps a log.")
-            Text(if (AppGraph.gateway.installed()) "Ember Gateway is installed." else Errors.GW_MISSING)
-            Button(enabled = AppGraph.gateway.installed(), onClick = { AppGraph.gateway.openApprovals(ctx) }) { Text("Open Ember Gateway (approve / log)") }
+        InfoCard("Amber Gateway (internet)") {
+            Text("This app has no internet permission at all. Downloads go through the separate Amber Gateway app, which asks you first and keeps a log.")
+            Text(if (AppGraph.gateway.installed()) "Amber Gateway is installed." else Errors.GW_MISSING)
+            Button(enabled = AppGraph.gateway.installed(), onClick = { AppGraph.gateway.openApprovals(ctx) }) { Text("Open Amber Gateway (approve / log)") }
         }
         LifeOsCard()
         AmberVoiceCard()
@@ -87,7 +87,7 @@ fun SettingsScreen(go: (Screen) -> Unit, onBack: () -> Unit) {
             OutlinedButton(onClick = { ctx.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName))) }) { Text("App permissions") }
         }
         InfoCard("About") {
-            Text("Ember Companion 0.2.0. Everything stays on your phone: no accounts, no tracking, no internet permission.")
+            Text("Amber Companion 0.3.0. Everything stays on your phone: no accounts, no tracking, no internet permission.")
         }
     }
 }
@@ -136,24 +136,24 @@ private fun LifeOsCard() {
     LaunchedEffect(Unit) { AppGraph.refreshLifeStatus() }
     fun pushCfg() { AppGraph.link.send(AppGraph.prefs.ciCfg()) }
     InfoCard("Life OS link (watch check-ins)") {
-        Text("Amber checks in on the watch at the times set in Life OS and the answers go back to Life OS through Ember Gateway.")
+        Text("Amber checks in on the watch at the times set in Life OS and the answers go back to Life OS through Amber Gateway.")
         Text(
             when {
                 status == null -> "Checking..."
                 !status!!.gatewayInstalled -> Errors.GW_MISSING
                 status!!.configured -> "Life OS link: configured (${status!!.host})."
-                else -> "Life OS link: not configured. Open Ember Gateway and enter the address and token."
+                else -> "Life OS link: not configured. Open Amber Gateway and enter the address and token."
             },
         )
         err?.let { Text("Last problem: " + when (it) {
             "OFFLINE" -> "could not reach Life OS (it will retry)."
-            "NOT_CONFIGURED" -> "the link is not set up in Ember Gateway."
+            "NOT_CONFIGURED" -> "the link is not set up in Amber Gateway."
             "HTTP_ERROR" -> "Life OS refused the request (check the token)."
             else -> it
         }, style = MaterialTheme.typography.bodySmall) }
         Text("Waiting to send: ${AppGraph.link.pendingCheckins()} check-ins", style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(enabled = status?.gatewayInstalled == true, onClick = { AppGraph.gateway.openLifeOsSettings(ctx) }) { Text("Open Ember Gateway settings") }
+            Button(enabled = status?.gatewayInstalled == true, onClick = { AppGraph.gateway.openLifeOsSettings(ctx) }) { Text("Open Amber Gateway settings") }
             OutlinedButton(onClick = { scope.launch { AppGraph.refreshLifeStatus() } }) { Text("Refresh") }
         }
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {

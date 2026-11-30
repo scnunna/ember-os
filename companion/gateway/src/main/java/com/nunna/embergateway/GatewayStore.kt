@@ -33,6 +33,9 @@ object GatewayStore {
     private val _lifeOs = MutableStateFlow<LifeOsConfig?>(null)
     /** The Life OS link (base URL + device token), decrypted in memory only. */
     val lifeOs: StateFlow<LifeOsConfig?> = _lifeOs
+    private val _talk = MutableStateFlow<com.nunna.embershared.AmberTalkConfig?>(null)
+    /** The Amber Talk link on the laptop (base URL + talk token), decrypted in memory only. */
+    val talk: StateFlow<com.nunna.embershared.AmberTalkConfig?> = _talk
     private val waiting = HashMap<String, CompletableDeferred<Boolean>>()
     private var ready = false
 
@@ -57,7 +60,28 @@ object GatewayStore {
             val parts = box.decryptString(android.util.Base64.decode(raw, android.util.Base64.NO_WRAP), "lifeos").split(SEP)
             LifeOsPolicy.config(parts[0], parts[1])
         }.getOrNull()
+        _talk.value = runCatching {
+            val raw = ctx.getSharedPreferences("amber_talk", Context.MODE_PRIVATE).getString("enc", null) ?: return@runCatching null
+            val parts = box.decryptString(android.util.Base64.decode(raw, android.util.Base64.NO_WRAP), "amber_talk").split(SEP)
+            com.nunna.embershared.AmberTalkPolicy.config(parts[0], parts[1])
+        }.getOrNull()
         ready = true
+    }
+
+    /** Saves the Amber Talk link encrypted. Returns false and saves nothing when the values are invalid. */
+    @Synchronized
+    fun setTalk(url: String, token: String): Boolean {
+        val c = com.nunna.embershared.AmberTalkPolicy.config(url, token) ?: return false
+        val enc = android.util.Base64.encodeToString(box.encryptString(c.base + SEP + c.token, "amber_talk"), android.util.Base64.NO_WRAP)
+        ctx.getSharedPreferences("amber_talk", Context.MODE_PRIVATE).edit().putString("enc", enc).apply()
+        _talk.value = c
+        return true
+    }
+
+    @Synchronized
+    fun clearTalk() {
+        ctx.getSharedPreferences("amber_talk", Context.MODE_PRIVATE).edit().clear().apply()
+        _talk.value = null
     }
 
     /** Saves the Life OS link encrypted (AES-GCM, Keystore key). Returns false and saves nothing when the values are invalid. */

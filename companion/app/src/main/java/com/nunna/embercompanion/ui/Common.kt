@@ -82,7 +82,7 @@ fun CrashCard() {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
                     val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                    cm.setPrimaryClip(android.content.ClipData.newPlainText("Ember crash log", text))
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("Amber crash log", text))
                 }) { Text("Copy") }
                 OutlinedButton(onClick = { com.nunna.embercompanion.crashLog.clear(); text = "" }) { Text("Clear") }
             }

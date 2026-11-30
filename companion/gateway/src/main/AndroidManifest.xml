@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only the Gateway app has internet. Ember Companion has none. -->
+    <!-- Only the Gateway app has internet. Amber Companion has none. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Joining the watch hotspot -->
@@ -11,10 +11,10 @@
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32" />
 
-    <!-- Signature permission: only apps signed with the same key as this one (Ember Companion) can talk to the Gateway. -->
+    <!-- Signature permission: only apps signed with the same key as this one (Amber Companion) can talk to the Gateway. -->
     <permission
         android:name="com.nunna.embergateway.permission.USE"
-        android:label="Use Ember Gateway"
+        android:label="Use Amber Gateway"
         android:protectionLevel="signature" />
 
     <application
@@ -34,6 +34,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="embergateway" android:host="lifeos-link" />
+                <data android:scheme="embergateway" android:host="amber-talk" />
             </intent-filter>
         </activity>
 

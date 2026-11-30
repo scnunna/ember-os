@@ -77,7 +77,7 @@ object GatewayPolicy {
     /** [lifeOsBase] is the configured, validated Life OS base URL (or null when not configured). */
     fun classify(r: GatewayRequest, lifeOsBase: String? = null): Decision = when (r.kind) {
         RequestKind.LIFEOS ->
-            if (lifeOsBase == null) Decision.Deny(Contract.NOT_CONFIGURED, "The Life OS link is not set up in Ember Gateway.")
+            if (lifeOsBase == null) Decision.Deny(Contract.NOT_CONFIGURED, "The Life OS link is not set up in Amber Gateway.")
             else if (LifeOsPolicy.isAllowed(r.method, r.url, lifeOsBase)) Decision.Auto("Life OS check-in sync (your tailnet only)")
             else Decision.Deny(Contract.NOT_ALLOWED, "Only GET /api/watch/today and POST /api/watch/checkins on your Life OS host are allowed.")
         RequestKind.WATCH_FETCH ->

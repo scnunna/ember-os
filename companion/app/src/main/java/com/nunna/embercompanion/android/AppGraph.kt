@@ -220,7 +220,7 @@ object AppGraph {
         }
     }
 
-    /** Asks Ember Gateway whether the Life OS link is set up (Settings screen). */
+    /** Asks Amber Gateway whether the Life OS link is set up (Settings screen). */
     suspend fun refreshLifeStatus() { lifeStatus.value = gateway.status() }
 
     fun stopRinging() { ringer.stop(); ringing.value = false }
@@ -356,7 +356,7 @@ object AppGraph {
 
     // ---------------------------------------------------------------- Talk to Amber (voice from the watch)
 
-    /** Whisper on the phone (same path as Translate), then the text goes to Amber through Ember Gateway. Audio never leaves the phone. */
+    /** Whisper on the phone (same path as Translate), then the text goes to Amber through Amber Gateway. Audio never leaves the phone. */
     private suspend fun talkToAmber(audio16k: FloatArray, ctx: Message.PttCtx?) {
         if (!stt.ready) { link.send(Message.Amber("local", "The phone has no speech model yet. Download it in Companion Settings.", true)); return }
         val text = try { withContext(Dispatchers.Default) { stt.transcribe(audio16k, prefs.languages.value.me) } } catch (e: Exception) { "" }

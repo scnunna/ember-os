@@ -98,7 +98,7 @@ static bool start_talk(bool toggle)
         vTaskDelay(pdMS_TO_TICKS(60));
     }
     if (link_ptt_error() == LINK_PTT_MIC_BUSY) show_sheet();
-    else set_status("Phone not connected - Amber needs Ember Companion");
+    else set_status("Phone not connected - Amber needs Amber Companion");
     printf("AMBER start failed err=%d\n", link_ptt_error());
     return false;
 }

@@ -27,8 +27,8 @@ fun DownloadBlock(state: DownloadState, sizeText: String, onDownload: () -> Unit
         is DownloadState.Running -> { LinearProgressIndicator(progress = { s.percent / 100f }, Modifier.fillMaxWidth()); Text("Downloading ${s.percent}%") }
         DownloadState.Unpacking -> { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("Saving it on your phone...") }
         DownloadState.WaitingApproval -> {
-            Text("Waiting for you to approve in Ember Gateway.")
-            Button(onClick = { AppGraph.gateway.openApprovals(ctx) }) { Text("Open Ember Gateway") }
+            Text("Waiting for you to approve in Amber Gateway.")
+            Button(onClick = { AppGraph.gateway.openApprovals(ctx) }) { Text("Open Amber Gateway") }
         }
         is DownloadState.Failed -> { ErrorText(s.message); Button(onClick = onDownload) { Text("Try again") } }
         DownloadState.Idle -> Button(onClick = onDownload) { Text("Download ($sizeText)") }
@@ -41,7 +41,7 @@ fun ModelCard() {
     val store = AppGraph.models
     val st by store.state.collectAsState()
     InfoCard("Speech model: ${store.spec.name}") {
-        Text("Needed once to turn speech into text. It downloads through Ember Gateway, which shows you the exact address first. After that it works offline.")
+        Text("Needed once to turn speech into text. It downloads through Amber Gateway, which shows you the exact address first. After that it works offline.")
         DownloadBlock(st, "${store.spec.downloadMb} MB, from GitHub", { scope.launch { store.download() } }, { store.delete() }, "Ready (uses about ${store.spec.diskMb} MB).")
     }
 }
@@ -52,7 +52,7 @@ fun LlmModelCard(why: String) {
     val st by AppGraph.llmModels.state.collectAsState()
     InfoCard("AI model: ${LlmModelSpec.NAME}") {
         Text(why)
-        Text("Licence: ${LlmModelSpec.LICENSE}. Size ${LlmModelSpec.SIZE_BYTES / 1_048_576} MB. It downloads through Ember Gateway from Hugging Face (litert-community).", style = MaterialTheme.typography.bodySmall)
+        Text("Licence: ${LlmModelSpec.LICENSE}. Size ${LlmModelSpec.SIZE_BYTES / 1_048_576} MB. It downloads through Amber Gateway from Hugging Face (litert-community).", style = MaterialTheme.typography.bodySmall)
         DownloadBlock(st, "${LlmModelSpec.SIZE_BYTES / 1_048_576} MB", { scope.launch { AppGraph.llmModels.download() } }, { AppGraph.llmModels.delete() }, "Ready.")
     }
 }

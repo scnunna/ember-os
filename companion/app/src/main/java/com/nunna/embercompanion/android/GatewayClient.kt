@@ -41,7 +41,7 @@ data class GatewayResult(val ok: Boolean, val code: String, val message: String,
     }
 }
 
-/** Where downloads come from. The real one talks to Ember Gateway; tests use a fake. */
+/** Where downloads come from. The real one talks to Amber Gateway; tests use a fake. */
 interface GatewayApi {
     suspend fun fetchWatchFile(ssid: String, pass: String, ip: String, name: String, token: String, expectedSize: Long, label: String, onProgress: (Int) -> Unit, onNeedsApproval: () -> Unit): GatewayResult
     suspend fun downloadModel(url: String, expectedSize: Long, sha256: String?, label: String, onProgress: (Int) -> Unit, onNeedsApproval: () -> Unit): GatewayResult
@@ -50,7 +50,7 @@ interface GatewayApi {
 }
 
 /**
- * Talks to Ember Gateway over a bound service (Messenger). This app has no internet permission, so every download
+ * Talks to Amber Gateway over a bound service (Messenger). This app has no internet permission, so every download
  * goes through the Gateway; the signature permission means only apps signed with the same key can do this.
  */
 class GatewayClient(private val ctx: Context) : GatewayApi, LifeOsApi, AmberApi {
@@ -149,7 +149,7 @@ class GatewayClient(private val ctx: Context) : GatewayApi, LifeOsApi, AmberApi 
         return LifeOsStatus(true, r.ok && r.extra?.getBoolean(Contract.K_CONFIGURED) == true, r.extra?.getString(Contract.K_HOST) ?: "")
     }
 
-    /** Opens Ember Gateway on its Life OS tab. */
+    /** Opens Amber Gateway on its Life OS tab. */
     fun openLifeOsSettings(ctx: Context) { runCatching { ctx.startActivity(approvalsIntent().putExtra("tab", 2)) } }
 
     override fun open(uri: Uri): InputStream? = runCatching {

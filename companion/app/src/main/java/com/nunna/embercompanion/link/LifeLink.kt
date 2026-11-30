@@ -7,13 +7,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.*
 import java.time.LocalDate
 
-/** Result of one Life OS call through Ember Gateway. [code] is one of the Contract codes (OK, NOT_CONFIGURED, HTTP_ERROR, OFFLINE, ...). */
+/** Result of one Life OS call through Amber Gateway. [code] is one of the Contract codes (OK, NOT_CONFIGURED, HTTP_ERROR, OFFLINE, ...). */
 data class LifeOsResult(val ok: Boolean, val code: String, val status: Int = 0, val body: String = "", val upto: Long = -1, val message: String = "")
 
 /** Whether the Gateway app is installed and its Life OS link is set up (never includes the token). */
 data class LifeOsStatus(val gatewayInstalled: Boolean, val configured: Boolean, val host: String = "")
 
-/** What the companion may ask of Life OS. The real one goes through Ember Gateway; tests use a fake. */
+/** What the companion may ask of Life OS. The real one goes through Amber Gateway; tests use a fake. */
 interface LifeOsApi {
     suspend fun today(dateIso: String, tzMinutes: Int): LifeOsResult
     suspend fun checkins(bodyJson: String): LifeOsResult

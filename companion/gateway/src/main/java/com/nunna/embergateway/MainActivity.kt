@@ -26,7 +26,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
-        startTab.intValue = intent.getIntExtra("tab", 0).coerceIn(0, 2)
+        startTab.intValue = intent.getIntExtra("tab", 0).coerceIn(0, 3)
         takeHandoff(intent)
     }
 
@@ -34,6 +34,13 @@ class MainActivity : ComponentActivity() {
     private fun takeHandoff(intent: android.content.Intent?) {
         val data = intent?.data?.toString() ?: return
         if (intent.action != android.content.Intent.ACTION_VIEW) return
+        if (intent.data?.host == "amber-talk") {
+            pendingTalk.value = com.nunna.embershared.AmberTalkPolicy.parseHandoff(data)
+            talkInvalid.value = pendingTalk.value == null
+            startTab.intValue = 3
+            intent.data = null
+            return
+        }
         pendingHandoff.value = com.nunna.embershared.LifeOsPolicy.parseHandoff(data)
         handoffInvalid.value = pendingHandoff.value == null
         startTab.intValue = 2
@@ -43,7 +50,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         GatewayStore.init(this)
-        startTab.intValue = intent?.getIntExtra("tab", 0)?.coerceIn(0, 2) ?: 0
+        startTab.intValue = intent?.getIntExtra("tab", if (GatewayStore.talk.value != null) 3 else 0)?.coerceIn(0, 3) ?: 0
         takeHandoff(intent)
         setContent {
             MaterialTheme(colorScheme = if (androidx.compose.foundation.isSystemInDarkTheme()) darkColorScheme(primary = Color(0xFF3A86FF)) else lightColorScheme(primary = Color(0xFF3A86FF))) {
@@ -58,15 +65,16 @@ class MainActivity : ComponentActivity() {
 private fun GatewayApp(startTab: Int) {
     var tab by remember(startTab) { mutableIntStateOf(startTab) }
     val pending by GatewayStore.pending.collectAsState()
-    Scaffold(topBar = { TopAppBar(title = { Text("Ember Gateway") }) }) { pad ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Amber Gateway") }) }) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp).fillMaxSize()) {
             TabRow(selectedTabIndex = tab) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("To approve" + if (pending.isNotEmpty()) " (${pending.size})" else "") })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Log") })
                 Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Life OS") })
+                Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text("Talk") })
             }
             Spacer(Modifier.height(12.dp))
-            when (tab) { 0 -> ApprovalsTab(); 1 -> LogTab(); else -> LifeOsTab() }
+            when (tab) { 0 -> ApprovalsTab(); 1 -> LogTab(); 2 -> LifeOsTab(); else -> TalkTab() }
         }
     }
 }
@@ -79,7 +87,7 @@ private fun ApprovalsTab() {
     var hasPerm by remember { mutableStateOf(ctx.checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasPerm = it }
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("This is the only app on your phone that can use the internet. Ember Companion asks it, and you decide.")
+        Text("This is the only app on your phone that can use the internet. Amber Companion asks it, and you decide.")
         if (!hasPerm) Card { Column(Modifier.padding(12.dp)) {
             Text("To download recordings from your watch, allow Nearby devices (Wi-Fi).")
             Button(onClick = { launcher.launch(perm) }) { Text("Allow") }
@@ -115,12 +123,12 @@ private fun LogTab() {
         var crashText by remember { mutableStateOf(GatewayStore.crash.read()) }
         if (crashText.isNotBlank()) Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Ember Gateway had a problem. Tap Copy and paste it to Claude (nothing is sent).", style = MaterialTheme.typography.titleSmall)
+                Text("Amber Gateway had a problem. Tap Copy and paste it to Claude (nothing is sent).", style = MaterialTheme.typography.titleSmall)
                 Text(crashText.takeLast(1200), style = MaterialTheme.typography.bodySmall, maxLines = 14)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = {
                         val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                        cm.setPrimaryClip(android.content.ClipData.newPlainText("Ember Gateway crash log", crashText))
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("Amber Gateway crash log", crashText))
                     }) { Text("Copy") }
                     OutlinedButton(onClick = { GatewayStore.crash.clear(); crashText = "" }) { Text("Clear") }
                 }
@@ -158,7 +166,7 @@ private fun LifeOsTab() {
                     Text("Connect to this Life OS?", style = MaterialTheme.typography.titleMedium)
                     Text(h.host + (h.base.substringAfter(h.host, "")), fontFamily = FontFamily.Monospace)
                     if (cfg != null && cfg!!.base != h.base) Text("This REPLACES the current link (${cfg!!.host}).", color = MaterialTheme.colorScheme.error)
-                    Text("Only save it if you just tapped \"Send to Ember Gateway\" in your own Life OS.", style = MaterialTheme.typography.bodySmall)
+                    Text("Only save it if you just tapped \"Send to Amber Gateway\" in your own Life OS.", style = MaterialTheme.typography.bodySmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { msg = if (GatewayStore.setLifeOs(h.base, h.token)) "Saved (encrypted)." else "Could not save."; pendingHandoff.value = null }) { Text("Save") }
                         OutlinedButton(onClick = { pendingHandoff.value = null; msg = "Ignored." }) { Text("Ignore") }
@@ -184,5 +192,52 @@ private fun LifeOsTab() {
             if (cfg != null) OutlinedButton(onClick = { GatewayStore.clearLifeOs(); msg = "Removed." }) { Text("Remove") }
         }
         Text("The token is stored encrypted and is never shown again or written to the log. Only the five /api/watch/ calls (today, checkins, amber, inbox, inbox/ack) on this one host and port are allowed; redirects are refused.", style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+
+// ---------------------------------------------------------------- Amber Talk: opens the laptop's Talk page (voice planning + live mind map)
+internal val pendingTalk = kotlinx.coroutines.flow.MutableStateFlow<com.nunna.embershared.AmberTalkConfig?>(null)
+internal val talkInvalid = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+@Composable
+private fun TalkTab() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val cfg by GatewayStore.talk.collectAsState()
+    val pending by pendingTalk.collectAsState()
+    val invalid by talkInvalid.collectAsState()
+    var msg by remember { mutableStateOf<String?>(null) }
+    fun open(c: com.nunna.embershared.AmberTalkConfig) {
+        val i = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(c.talkUrl)).addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+        runCatching { ctx.startActivity(i) }.onFailure { msg = "No browser found to open Amber." }
+        GatewayStore.log(com.nunna.embershared.AuditEntry(System.currentTimeMillis(), "AMBER_TALK", "GET", c.host, c.base + "/talk", 0L, "APPROVED", "opened in the browser by the owner"))
+    }
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (invalid) Card { Text("A link tried to set up Amber Talk but it was not valid, so it was ignored.", Modifier.padding(12.dp)) }
+        pending?.let { h ->
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Connect to Amber on this laptop?", style = MaterialTheme.typography.titleMedium)
+                    Text(h.base, fontFamily = FontFamily.Monospace)
+                    if (cfg != null && cfg!!.base != h.base) Text("This REPLACES the current link (${cfg!!.host}).", color = MaterialTheme.colorScheme.error)
+                    Text("Only save it if you set it up from your own laptop just now.", style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { msg = if (GatewayStore.setTalk(h.base, h.token)) "Saved (encrypted)." else "Could not save."; pendingTalk.value = null; talkInvalid.value = false }) { Text("Save") }
+                        OutlinedButton(onClick = { pendingTalk.value = null; msg = "Ignored." }) { Text("Ignore") }
+                    }
+                }
+            }
+        }
+        Text("Talk to Amber", style = MaterialTheme.typography.titleLarge)
+        Text("Plan your week by voice. Amber writes the transcript, the summary and a live mind map with the open gaps as you talk. It runs on your laptop; the phone only opens it over your private tailnet.")
+        val c = cfg
+        if (c == null) Text("Not set up yet. On the laptop run: node amber-desk/amber-desk.mjs phone-link, and open that link here.", style = MaterialTheme.typography.bodySmall)
+        else {
+            Button(onClick = { open(c) }, modifier = Modifier.fillMaxWidth().height(64.dp)) { Text("Talk to Amber", style = MaterialTheme.typography.titleMedium) }
+            Text("Laptop: ${c.host}", style = MaterialTheme.typography.bodySmall)
+            Text("Needs: Tailscale on, the laptop awake with Amber running. The first time, Chrome asks for the microphone: tap Allow.", style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick = { GatewayStore.clearTalk(); msg = "Removed." }) { Text("Remove link") }
+        }
+        msg?.let { Text(it) }
     }
 }

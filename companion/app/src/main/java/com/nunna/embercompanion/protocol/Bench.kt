@@ -22,7 +22,7 @@ data class BenchRow(val item: String, val details: String, val error: String? = 
 
 object BenchReport {
     fun format(rows: List<BenchRow>): String = buildString {
-        appendLine("Ember bench results")
+        appendLine("Amber bench results")
         for (r in rows) {
             if (r.ok) appendLine("- ${r.item}: ${r.details}") else appendLine("- ${r.item}: FAILED - ${r.error}")
         }
