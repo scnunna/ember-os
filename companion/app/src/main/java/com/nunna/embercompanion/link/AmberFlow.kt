@@ -24,6 +24,9 @@ interface AmberApi {
  * after a message was sent, otherwise every 5 minutes, only while the watch is connected (a reply that could not reach
  * the watch is never acknowledged, so it is not lost).
  */
+/** Longest transcript sent with a request (the Gateway allows 64 KB per call). */
+const val MAX_MATERIAL = 50_000
+
 class AmberFlow(
     private val api: AmberApi,
     private val send: (Message) -> Unit,
@@ -70,6 +73,27 @@ class AmberFlow(
         if (t.isEmpty() || isNoiseCaption(t)) { send(Message.Amber("local", "I did not catch that. Hold the button and try again.", true)); return }
         send(Message.AmberHeard(cut(t)))
         submit(t, ctx, voice = true)
+    }
+
+    /**
+     * Amber Do with a recording (owner 2026-11-30): [instruction] says what to do ("save the decisions to FIQ GXO and make tasks"),
+     * [material] is the meeting transcript. Life OS plans it, the plan comes back to the watch and this app ("Say yes to save"),
+     * and appears on Life OS /amber with Confirm. Nothing is saved before the owner confirms. Returns true when Life OS took it.
+     */
+    suspend fun submitMaterial(instruction: String, title: String, material: String): Boolean {
+        val t = instruction.trim().take(4000)
+        val m = material.trim().take(MAX_MATERIAL)
+        if (t.isEmpty() || m.isEmpty()) return false
+        add(AmberLine("m${++seq}", false, "$t (with \"${LifeMath.cut(title, 60)}\")", nowMs()))
+        _busy.value = true
+        try {
+            val body = buildJsonObject { put("text", t); put("at", nowMs() / 1000); put("material", m); put("material_title", title.take(200)) }.toString()
+            val r = api.send(body)
+            if (!r.ok) { add(AmberLine("e${++seq}", true, NO_REPLY, nowMs(), error = true)); return false }
+            activeUntil = nowMs() + ACTIVE_MS
+            nextPoll = nowMs() + FAST_MS
+            return true
+        } finally { _busy.value = false }
     }
 
     /** Posts [text] to Life OS. Also used by the typed box on the phone. */

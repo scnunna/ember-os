@@ -87,7 +87,7 @@ fun SettingsScreen(go: (Screen) -> Unit, onBack: () -> Unit) {
             OutlinedButton(onClick = { ctx.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName))) }) { Text("App permissions") }
         }
         InfoCard("About") {
-            Text("Amber Companion 0.3.0. Everything stays on your phone: no accounts, no tracking, no internet permission.")
+            Text("Amber Companion 0.3.1. Everything stays on your phone: no accounts, no tracking, no internet permission.")
         }
     }
 }

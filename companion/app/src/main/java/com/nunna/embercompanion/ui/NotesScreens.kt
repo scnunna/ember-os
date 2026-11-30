@@ -113,6 +113,7 @@ fun NoteScreen(id: String, onBack: () -> Unit) {
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var confirmDelete by remember { mutableStateOf(false) }
+    var askAmber by remember { mutableStateOf(false) }
     if (note == null) { Page("Note", onBack) { Text("This note is gone.") }; return }
 
     Page(note.title, onBack, scroll = false) {
@@ -147,10 +148,12 @@ fun NoteScreen(id: String, onBack: () -> Unit) {
                 val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, note.title).putExtra(Intent.EXTRA_TEXT, note.shareText())
                 ctx.startActivity(Intent.createChooser(i, "Share note").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }) { Text("Share") }
+            Button(onClick = { askAmber = true }) { Text("Send to Amber") }
             Button(enabled = phase == LinkPhase.CONNECTED, onClick = { AppGraph.sendNote(note) }) { Text(if (note.sentToWatch) "Send again" else "Send to watch") }
             OutlinedButton(onClick = { confirmDelete = true }) { Text("Delete") }
         }
     }
+    if (askAmber) SendToAmberDialog(note.title, note.segments.joinToString("\n") { it.text }) { askAmber = false }
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
         title = { Text("Delete this note?") },
@@ -163,4 +166,41 @@ fun NoteScreen(id: String, onBack: () -> Unit) {
 private fun clock(ms: Long): String {
     val s = ms / 1000
     return "%d:%02d".format(s / 60, s % 60)
+}
+
+
+/** Amber Do with a recording: say what to do with this transcript; Amber plans it, you confirm on the watch ("yes") or in Life OS. */
+@Composable
+private fun SendToAmberDialog(title: String, transcript: String, onClose: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var instruction by remember { mutableStateOf("") }
+    var state by remember { mutableStateOf<String?>(null) }
+    var sending by remember { mutableStateOf(false) }
+    val tooLong = transcript.length > com.nunna.embercompanion.link.MAX_MATERIAL
+    AlertDialog(
+        onDismissRequest = { if (!sending) onClose() },
+        title = { Text("Send to Amber") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("What should Amber do with \"$title\"? For example: save the decisions as notes under FIQ GXO and make tasks for my action items.", style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(value = instruction, onValueChange = { instruction = it.take(4000) }, label = { Text("Tell Amber (or use the keyboard mic)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                if (transcript.isBlank()) Text("This note has no transcript yet.", color = MaterialTheme.colorScheme.error)
+                if (tooLong) Text("Long recording: only the first ${com.nunna.embercompanion.link.MAX_MATERIAL / 1000}k characters are sent.", style = MaterialTheme.typography.bodySmall)
+                Text("Amber shows a plan first (on the watch and in Life OS > Amber). Nothing is saved until you say yes or tap Confirm.", style = MaterialTheme.typography.bodySmall)
+                state?.let { Text(it) }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = !sending && instruction.isNotBlank() && transcript.isNotBlank(), onClick = {
+                sending = true; state = "Sending..."
+                scope.launch {
+                    val ok = AppGraph.amber.submitMaterial(instruction, title, transcript)
+                    sending = false
+                    state = if (ok) "Sent. Amber's plan will appear on your watch and in Life OS > Amber." else "Could not reach Life OS. Check Amber Gateway (Life OS link) and try again."
+                    if (ok) instruction = ""
+                }
+            }) { Text("Send") }
+        },
+        dismissButton = { TextButton(enabled = !sending, onClick = onClose) { Text("Close") } },
+    )
 }

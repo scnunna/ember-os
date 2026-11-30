@@ -13,8 +13,8 @@ android {
         applicationId = "com.nunna.embercompanion"
         minSdk = 31
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.3.1"
         // The bundled sherpa-onnx native libraries are arm64 only (the Pixel 8).
         ndk { abiFilters += "arm64-v8a" }
     }
