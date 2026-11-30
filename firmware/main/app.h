@@ -54,7 +54,7 @@ void power_stats(power_stats_t *s);
 int  power_wake_cause(void);
 
 // ---- Ember scripted apps (script.c) ----
-#define EMBER_VERSION "1.3"
+#define EMBER_VERSION "1.3.1"
 void script_init(void);                 // install sample apps on first boot, scan /flash/apps
 int  script_count(void);
 const char *script_name(int i);

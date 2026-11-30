@@ -31,7 +31,7 @@
 #include "speak.h"
 
 static const char *TAG = "link";
-#define FW_VERSION "1.2"
+#define FW_VERSION EMBER_VERSION  /* one version everywhere (was a stale "1.2" copy) */
 #define MAX_MSG 4096
 
 // eb3f00NN-6d62-4f53-8a1e-656d6265720a, little-endian for NimBLE
