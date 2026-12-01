@@ -68,7 +68,8 @@ fun NotesScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
     LaunchedEffect(connected) { if (connected) AppGraph.link.send(Message.RecsReq) }
 
     Page("Meeting notes", onBack) {
-        ModelCard()
+        MeetingLangsCard()
+        if (AppGraph.prefs.meetingLangs.value.none { AppGraph.multi.hasLang(it) }) ModelCard()
         InfoCard("Recordings on the watch") {
             if (!connected) Text("Connect your watch to see its recordings.")
             else if (recs.isEmpty()) Text("No recordings yet.")

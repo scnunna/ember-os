@@ -149,7 +149,7 @@ class LlmModelStore(ctx: Context, private val gateway: GatewayApi, private val p
 object Languages {
     val codes = listOf(
         "en", "fr", "es", "de", "it", "pt", "nl", "sv", "pl", "ru", "uk", "tr", "ar", "he", "fa", "hi", "bn", "ur", "ta", "te",
-        "zh", "ja", "ko", "vi", "th", "id", "el", "cs", "ro", "hu",
+        "zh", "ja", "ko", "vi", "th", "id", "el", "cs", "ro", "hu", "pa", "gu",
     ).sortedBy { name(it) }
 
     fun name(code: String): String =

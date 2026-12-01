@@ -53,6 +53,10 @@ object AppGraph {
     lateinit var llmModels: LlmModelStore
     lateinit var llm: LlmRuntime
     lateinit var stt: SherpaStt
+    /** Language packs over USB (te/hi/pa/gu + en/fr/es/de), see SpeechPacks. */
+    lateinit var packs: Map<String, PackStore>
+    lateinit var vocab: Vocab
+    lateinit var multi: MultiStt
     lateinit var link: LinkController
     lateinit var checkins: CheckinLog
     lateinit var amber: com.nunna.embercompanion.link.AmberFlow
@@ -105,6 +109,9 @@ object AppGraph {
         llmModels = LlmModelStore(app, gateway) { prefs }
         llm = LlmRuntime(app) { llmModels.path() }
         stt = SherpaStt { models }
+        packs = SpeechPacks.all.associate { it.id to PackStore(app, it) }
+        vocab = Vocab(app)
+        multi = MultiStt(packs, vocab)
         ringer = Ringer(app); tts = Tts(app)
         translator = LlmTranslator(llm) { llmModels.path() != null }
         val ciPersist = CheckinPersistence(app)
@@ -151,7 +158,7 @@ object AppGraph {
         scope.launch { link.phase.collect { if (it == LinkPhase.DISCONNECTED) { speak.onDisconnected(); stopRinging() } } }   // no ringing without a watch
         ringer.onAutoStop = { ringing.value = false }
         flow = TranslateFlow(
-            transcribe = { s, lang -> withContext(Dispatchers.Default) { stt.transcribe(s, lang) } },
+            transcribe = { s, lang -> withContext(Dispatchers.Default) { transcribeOne(s, lang) } },
             translate = { t, f, to -> translator.translate(t, f, to) },
             speak = { t, lang -> tts.speak(t, lang) },
             send = { link.send(it) },
@@ -270,23 +277,28 @@ object AppGraph {
             jobLock.withLock {
                 val name = rec.n
                 try {
-                    if (!stt.ready) { setJob(name, RecJob("", error = Errors.STT_MODEL)); return@withLock }
+                    val langs = prefs.meetingLangs.value
+                    val usePacks = langs.any { multi.hasLang(it) }
+                    if (!usePacks && !stt.ready) { setJob(name, RecJob("", error = Errors.STT_MODEL)); return@withLock }
                     val file = recFile(name)
                     if (!file.exists()) download(rec, file)
                     setJob(name, RecJob("Reading the recording"))
                     val wav = withContext(Dispatchers.IO) { WavReader.read(file.readBytes()) }
                     val audio = Resampler.toFloat(wav.samples, wav.sampleRate, 16000)
                     setJob(name, RecJob("Turning speech into text", 0))
-                    val lang = prefs.languages.value.me
                     val segs = withContext(Dispatchers.Default) {
-                        stt.transcribeLong(audio, lang) { p -> setJob(name, RecJob("Turning speech into text", p)) }
+                        val onP = { p: Int -> setJob(name, RecJob(if (p < 40 && langs.size > 1) "Finding who speaks which language" else "Turning speech into text", p)) }
+                        if (usePacks) { stt.unload(); multi.transcribeLong(audio, langs.filter { multi.hasLang(it) }, onP) }
+                        else stt.transcribeLong(audio, prefs.languages.value.me, onP)
                     }
                     if (segs.isEmpty()) { setJob(name, RecJob("", error = "ST-04: No speech was found in this recording. Check the watch microphone and try a new recording.")); return@withLock }
                     setJob(name, RecJob("Writing the summary"))
                     val text = segs.joinToString(" ") { it.text }
                     val summarizer: Summarizer = if (llmModels.path() != null) LlmSummarizer(llm) else ExtractiveSummarizer()
                     val sum = summarizer.summarize(text)
-                    val note = NoteRecord(name, sum.title, System.currentTimeMillis(), segs, rec.marks, sum.summary, sum.actions, sum.engine)
+                    val spoken = segs.mapNotNull { it.lang }.distinct()
+                    val engine = sum.engine + if (spoken.size > 1) " - " + spoken.joinToString(", ") { if (it == com.nunna.embercompanion.protocol.LangPick.EU) "English/European" else Languages.name(it) } else ""
+                    val note = NoteRecord(name, sum.title, System.currentTimeMillis(), segs, rec.marks, sum.summary, sum.actions, engine)
                     notes.save(note)
                     // S7: raw audio is deleted once it has been turned into text (unless the user chose to keep it for a few days).
                     if (RecordingPolicy.deleteAfterTranscription(prefs.keepAudioDays)) file.delete()
@@ -343,6 +355,10 @@ object AppGraph {
     }
 
     // ---------------------------------------------------------------- translation
+
+    /** One utterance: the language pack when it is on the phone (much better for te/hi/pa/gu), otherwise Whisper. */
+    private fun transcribeOne(s: FloatArray, lang: String): String =
+        if (multi.hasLang(lang)) { stt.unload(); multi.transcribe(s, lang) } else { multi.unload(); stt.transcribe(s, lang) }
 
     suspend fun runTranslation(side: String, audio16k: FloatArray) {
         translateBusy.value = true

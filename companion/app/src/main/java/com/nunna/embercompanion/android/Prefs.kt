@@ -27,6 +27,7 @@ object Errors {
     const val WIFI_JOIN = "WF-02: Could not join the watch Wi-Fi. Stay next to the watch and try again."
     const val WIFI_GET = "WF-03: The file did not download. Try again, staying close to the watch."
     const val STT_MODEL = "ST-01: The speech model is not downloaded yet. Open Settings in this app and tap Download."
+    const val STT_PACK = "ST-05: The speech pack for this language is not on the phone yet. Copy it over USB from the laptop, then open Settings > Speech languages and tap Check files."
     const val STT_FAIL = "ST-02: Could not turn the recording into text. Try again, or download the speech model again."
     const val LLM_FAIL = "LM-01: The AI summary model could not run, so the simple summary was used instead."
     const val TR_PACK = "TR-06: The translation model is missing. Open Travel translate and download it (it comes through Amber Gateway)."
@@ -65,6 +66,11 @@ class Prefs(ctx: Context) {
         sp.edit().putString("me", me).putString("them", them).apply()
         _langs.value = TrLanguages(me, them)
     }
+
+    /** Languages people speak in my meetings (owner 11-30: most people around him are bi- or trilingual). */
+    private val _meetLangs = MutableStateFlow((sp.getString("meet_langs", "en,hi,te") ?: "en,hi,te").split(',').filter { it.isNotBlank() })
+    val meetingLangs: StateFlow<List<String>> = _meetLangs
+    fun setMeetingLangs(l: List<String>) { val v = l.distinct(); sp.edit().putString("meet_langs", v.joinToString(",")).apply(); _meetLangs.value = v }
 
     val notifCustomized get() = sp.getBoolean("notif_custom", false)
     var notifApps: Set<String>

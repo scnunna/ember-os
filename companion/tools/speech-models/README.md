@@ -40,3 +40,29 @@ Converted files live on the laptop in %LOCALAPPDATA%\nunna\models (not in git).
 | indicconformer-gu-int8/model.int8.onnx | 37ad106b547448dee91db81e5b38d47fcab386fe41f924d1654ffd0ec0c34e95 |
 | indicconformer-gu-int8/tokens.txt | 8ebf005ecf976e73766cbdfb736802307806c3df6fb7fab723fddb924550747b |
 | sherpa-onnx-nemo-fast-conformer-transducer-en-de-es-fr-14288-int8.tar.bz2 (GitHub k2-fsa asr-models) | 69416bd0845a8c1e78a110e7a6434fcf94af0c0c905d4d4d288e42d7b013af74 |
+
+## Companion 0.4.0 packs (2026-11-30, evening)
+
+Transducer exports (`export_rnnt.py`) beat CTC and allow word lists ("hotwords"): FLEURS dev WER te 23.1, hi 12.5, pa 16.2, gu 15.8.
+Gotcha found: the prediction network uses LOCAL token ids 0..255 for every language + the shared blank (row 5632); the joint has
+one 257-way head per language (`joint.joint_net.2.<lang>`). sherpa wants encoder metadata `vocab_size` WITHOUT the blank.
+
+Mixed-language meetings: every Indian pack also carries `pick.int8.onnx` = CTC export with a confidence marker `<cNN>` as the
+first token (mean probability of spoken frames). The app runs each chosen language's picker on every <=12 s piece, the most
+confident wins; best Indian score < 80 = English/French/Spanish (`LangPick.kt`). Test (`pick.py`, 3-language mixes): 99% right
+on full sentences, 80-90% on 4 s turns (smoothing keeps the previous language when unsure). Cut-off data (`thr`): correct Indian
+p10 81-88, English/French/Spanish p90 66-79.
+
+Word lists: app assets `vocab/<lang>.txt` (version line; a newer `starter-<lang>.txt` pushed into files/vocab wins) + personal words
+in Settings. EU pack gets a generated `bpe.vocab` (tokens with score -id) so hotwords work there too.
+
+### Laptop -> phone
+1. `python make_manifests.py %LOCALAPPDATA%\nunna\models\phone <repo>\companion\app\src\main\java\com\nunna\embercompanion\android\PackManifests.kt`
+   (writes MANIFEST.sha256 per pack; the app pins each manifest's checksum - rebuild the app after changing a pack)
+2. `.\push-packs.ps1` (all) or `.\push-packs.ps1 lang-te` - adb push -> /data/local/tmp -> run-as copy into files/models/<pack>
+3. Phone: Companion > Settings > Speech languages > Check files.
+
+| Pack | Size | Contents |
+|---|---|---|
+| lang-te / lang-hi / lang-pa / lang-gu | 266 MB each | encoder/decoder/joiner.int8.onnx, tokens.txt, bpe.vocab, pick.int8.onnx, pick-tokens.txt |
+| lang-eu (en, fr, es, de) | 132 MB | k2-fsa FastConformer transducer int8 + generated bpe.vocab |

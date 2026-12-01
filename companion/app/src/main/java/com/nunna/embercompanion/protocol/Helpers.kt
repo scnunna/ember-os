@@ -40,7 +40,7 @@ object Chunker {
 
 /** One stored meeting note. Times are in ms from the start of the recording. */
 @Serializable
-data class TranscriptSegment(val startMs: Long, val text: String)
+data class TranscriptSegment(val startMs: Long, val text: String, /** language model that wrote it, set in mixed-language notes */ val lang: String? = null)
 
 @Serializable
 data class NoteRecord(

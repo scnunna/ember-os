@@ -62,7 +62,8 @@ fun SettingsScreen(go: (Screen) -> Unit, onBack: () -> Unit) {
             }
             Text("Notes, transcripts, steps and practice data are always stored encrypted. Kept audio files are in the app's private storage but are not separately encrypted.", style = MaterialTheme.typography.bodySmall)
         }
-        InfoCard("Speech models") {
+        SpeechPacksCard()
+        InfoCard("Whisper (watch voice commands, other languages)") {
             SpeechModels.all.forEach { m ->
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     RadioButton(selected = sttId == m.id, onClick = { sttId = m.id; AppGraph.prefs.sttModelId = m.id })

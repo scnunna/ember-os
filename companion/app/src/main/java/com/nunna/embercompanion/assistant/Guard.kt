@@ -37,7 +37,7 @@ object Prompts {
     )
 
     fun summarize(transcript: String): Prompt = Prompt(
-        system = "You summarise meeting transcripts. $RULES",
+        system = "You summarise meeting transcripts. The transcript may mix languages (English, Hindi, Telugu, Punjabi, Gujarati, French, Spanish), and English words may be written in Indian scripts. Always write the title, summary and action items in English. $RULES",
         user = """
 Reply in exactly this format and nothing else:
 TITLE: <at most 6 words>

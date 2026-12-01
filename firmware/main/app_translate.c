@@ -10,8 +10,8 @@
 #include "link.h"
 
 // same codes as the phone's Languages list (android/Models.kt)
-static const char *const LC[] = {"ar","bn","cs","de","el","en","es","fa","fr","he","hi","hu","id","it","ja","ko","nl","pl","pt","ro","ru","sv","ta","te","th","tr","uk","ur","vi","zh"};
-static const char LN[] = "Arabic\nBengali\nCzech\nGerman\nGreek\nEnglish\nSpanish\nPersian\nFrench\nHebrew\nHindi\nHungarian\nIndonesian\nItalian\nJapanese\nKorean\nDutch\nPolish\nPortuguese\nRomanian\nRussian\nSwedish\nTamil\nTelugu\nThai\nTurkish\nUkrainian\nUrdu\nVietnamese\nChinese";
+static const char *const LC[] = {"ar","bn","cs","de","el","en","es","fa","fr","gu","he","hi","hu","id","it","ja","ko","nl","pa","pl","pt","ro","ru","sv","ta","te","th","tr","uk","ur","vi","zh"};
+static const char LN[] = "Arabic\nBengali\nCzech\nGerman\nGreek\nEnglish\nSpanish\nPersian\nFrench\nGujarati\nHebrew\nHindi\nHungarian\nIndonesian\nItalian\nJapanese\nKorean\nDutch\nPunjabi\nPolish\nPortuguese\nRomanian\nRussian\nSwedish\nTamil\nTelugu\nThai\nTurkish\nUkrainian\nUrdu\nVietnamese\nChinese";
 #define NLC ((int)(sizeof(LC) / sizeof(LC[0])))
 static int lc_index(const char *c) { for (int i = 0; i < NLC; i++) if (!strcasecmp(LC[i], c)) return i; return 0; }
 static lv_obj_t *s_sheet, *s_r_me, *s_r_them;
