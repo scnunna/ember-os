@@ -61,6 +61,9 @@ class LinkController(
     var onMessage: (Message) -> Unit = {}
     /** Called when the watch ends a push-to-talk (ptt off) and we have the decoded audio. */
     var onPttClip: (PttClip) -> Unit = {}
+
+    /** The watch ended a push-to-talk with `cancel` (its DISCARD button): the audio is dropped, nothing is transcribed or sent. */
+    var onPttCancel: () -> Unit = {}
     /** Called when a connection is ready (after the on-connect messages were queued). */
     var onReadyHook: () -> Unit = {}
 
@@ -139,6 +142,7 @@ class LinkController(
         } else {
             val side = pttSide ?: return
             pttSide = null
+            if (p.cancel) { audio = AdpcmStream(); onPttCancel(); return }
             onPttClip(PttClip(side, pttRate, audio, p.blocks, p.ctx ?: pttCtx))
         }
     }

@@ -1,4 +1,4 @@
-// Translate: push-to-talk conversation mode. HOLD "Me" or "Them" and speak; the watch streams the audio to the
+// Translate: conversation mode. TAP "Me" or "Them", speak, tap again to translate (no holding; PAUSE/PLAY are in the phone app); the watch streams the audio to the
 // Amber Companion app, which recognises, translates (offline) and speaks it, and sends the text back here in
 // large type so the other person can read it.
 #include <stdio.h>
@@ -33,15 +33,15 @@ static void refresh(lv_timer_t *t)
         char b[48];
         snprintf(b, sizeof(b), "%s   " LV_SYMBOL_SHUFFLE "   %s", me, them);
         lv_label_set_text(s_pair, b);
-        lv_label_set_text(s_dst, dst[0] ? dst : "Hold a button and speak.");
+        lv_label_set_text(s_dst, dst[0] ? dst : "Tap a button and speak.");
         bool err = !strncmp(dst, "TR-", 3);           // the phone's error ("TR-06: model missing ...")
         lv_obj_set_style_text_font(s_dst, err ? &lv_font_montserrat_20 : &lv_font_montserrat_28, 0);
         lv_obj_set_style_text_color(s_dst, lv_color_hex(err ? 0xFFC857 : 0xFFFFFF), 0);
         lv_label_set_text(s_src, src);
-        snprintf(b, sizeof(b), "Hold: Me\n%s", me); lv_label_set_text(s_me_lbl, b);
-        snprintf(b, sizeof(b), "Hold: Them\n%s", them); lv_label_set_text(s_them_lbl, b);
+        snprintf(b, sizeof(b), "Tap: Me\n%s", me); lv_label_set_text(s_me_lbl, b);
+        snprintf(b, sizeof(b), "Tap: Them\n%s", them); lv_label_set_text(s_them_lbl, b);
     }
-    if (link_ptt_active()) lv_label_set_text(s_status, LV_SYMBOL_AUDIO "  listening... release to translate");
+    if (link_ptt_active()) lv_label_set_text(s_status, LV_SYMBOL_AUDIO "  listening... tap the same button to translate");
     else if (!link_ready()) lv_label_set_text(s_status, "Open Amber Companion on your phone");
     else lv_label_set_text(s_status, "Phone connected - works offline");
 }
@@ -104,13 +104,13 @@ static void gear_cb(lv_event_t *e)
 
 static void ptt_cb(lv_event_t *e)
 {
-    lv_event_code_t c = lv_event_get_code(e);
     bool me = (bool)(intptr_t)lv_event_get_user_data(e);
-    if (c == LV_EVENT_PRESSED) {
+    if (link_ptt_active()) { link_ptt_stop(); hw_buzz(20); }      // tap while listening = translate
+    else {
         if (!link_ready()) { ui_msg("Phone not connected"); return; }
         if (!link_ptt_start(me)) { ui_msg("Mic busy (recording?) - try again"); return; }
         hw_buzz(30);
-    } else if (link_ptt_active()) { link_ptt_stop(); hw_buzz(20); }
+    }
     refresh(NULL);
 }
 
@@ -122,9 +122,7 @@ static lv_obj_t *hold_btn(lv_obj_t *scr, bool me, int x)
     lv_obj_set_style_bg_color(b, lv_color_hex(me ? 0x2D6CDF : 0xD1495B), 0);
     lv_obj_remove_flag(b, LV_OBJ_FLAG_GESTURE_BUBBLE);     // holding + talking must never swipe the app away
     lv_obj_align(b, LV_ALIGN_BOTTOM_LEFT, x, -30);
-    lv_obj_add_event_cb(b, ptt_cb, LV_EVENT_PRESSED, (void *)(intptr_t)me);
-    lv_obj_add_event_cb(b, ptt_cb, LV_EVENT_RELEASED, (void *)(intptr_t)me);
-    lv_obj_add_event_cb(b, ptt_cb, LV_EVENT_PRESS_LOST, (void *)(intptr_t)me);
+    lv_obj_add_event_cb(b, ptt_cb, LV_EVENT_CLICKED, (void *)(intptr_t)me);
     lv_obj_t *l = ui_label(b, &lv_font_montserrat_20, C_TEXT, "");
     lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_center(l);

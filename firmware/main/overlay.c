@@ -58,25 +58,25 @@ static void ci_on_cb(lv_event_t *e) { ci_answer(0); }
 static void ci_snooze_cb(lv_event_t *e) { ci_answer(2); }
 static void ci_skip_cb(lv_event_t *e) { ci_answer(1); }
 
-// "Hold to tell Amber": audio streams to the phone while the finger is down (same path as Translate)
+// "Tap: tell Amber": tap = start, tap again = send (no holding; audio streams to the phone, same path as Translate)
 static void ci_talk_ev(lv_event_t *e)
 {
-    lv_event_code_t c = lv_event_get_code(e);
-    if (c == LV_EVENT_PRESSED) {
-        if (link_ptt_start_ex("amber", s_ci_ctx)) { hw_buzz(25); if (s_ci_status) lv_label_set_text(s_ci_status, LV_SYMBOL_AUDIO "  listening... release to send"); }
-        else if (s_ci_status) lv_label_set_text(s_ci_status, "Phone not connected - tap a button");
-    } else if ((c == LV_EVENT_RELEASED || c == LV_EVENT_PRESS_LOST) && link_ptt_active()) {
+    lv_obj_t *btn = lv_event_get_target_obj(e);
+    if (link_ptt_active()) {
         link_ptt_stop(); hw_buzz(20);
+        lv_label_set_text(lv_obj_get_child(btn, 0), LV_SYMBOL_AUDIO "  Tap: tell Amber");
         if (s_ci_status) lv_label_set_text(s_ci_status, LV_SYMBOL_OK "  sent to Amber");
-    }
+    } else if (link_ptt_start_ex("amber", s_ci_ctx)) {
+        hw_buzz(25);
+        lv_label_set_text(lv_obj_get_child(btn, 0), LV_SYMBOL_OK "  Tap to SEND");
+        if (s_ci_status) lv_label_set_text(s_ci_status, LV_SYMBOL_AUDIO "  listening... tap to send");
+    } else if (s_ci_status) lv_label_set_text(s_ci_status, "Phone not connected - tap a button");
 }
 static lv_obj_t *talk_btn(lv_obj_t *p, int y)
 {
-    lv_obj_t *t = ui_btn(p, LV_SYMBOL_AUDIO "  Hold: tell Amber", 330, 68, 0x7A4A12, NULL, NULL);
+    lv_obj_t *t = ui_btn(p, LV_SYMBOL_AUDIO "  Tap: tell Amber", 330, 68, 0x7A4A12, NULL, NULL);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, y);
-    lv_obj_add_event_cb(t, ci_talk_ev, LV_EVENT_PRESSED, NULL);
-    lv_obj_add_event_cb(t, ci_talk_ev, LV_EVENT_RELEASED, NULL);
-    lv_obj_add_event_cb(t, ci_talk_ev, LV_EVENT_PRESS_LOST, NULL);
+    lv_obj_add_event_cb(t, ci_talk_ev, LV_EVENT_CLICKED, NULL);
     return t;
 }
 static void ci_off_cb(lv_event_t *e)             // off track -> ask what happened instead (voice), or skip

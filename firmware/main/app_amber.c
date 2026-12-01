@@ -1,5 +1,8 @@
-// Amber: talk to your personal agent. Hold the watch button (or the on-screen button) and speak; release to send.
-// A short tap on the on-screen button starts listening hands-free; tap again to send. The phone turns it into text and sends it to Amber (Life OS on your tailnet).
+// Amber: talk to your personal agent. No holding: tap Record, speak as long as you like (up to 5 minutes), tap Pause / Resume
+// as often as you want (one utterance), then tap Send (or Discard). Holding the watch button opens Amber and starts recording;
+// holding it again while recording sends. PLAY (listen back) is NOT on the watch: the mic audio is streamed to the phone and
+// not kept here (no spare RAM for minutes of audio); the phone app has Record / Pause / Play / Send / Discard.
+// The phone turns it into text and sends it to Amber (Life OS on your tailnet).
 // "You said" and Amber's replies are listed below, newest first.
 //
 // The mic has one owner. When Amber can't get it:
@@ -15,47 +18,68 @@
 #include "hw.h"
 #include "link.h"
 
-static lv_obj_t *s_scr, *s_status, *s_list, *s_talk, *s_sheet;
+static lv_obj_t *s_scr, *s_status, *s_list, *s_talk, *s_sheet, *s_send, *s_disc, *s_timer;
 static lv_timer_t *s_tmr;
 static int s_gen = -1;
-static bool s_toggle;          // started by a short tap on the screen button (not a hold): the next tap sends
 static bool s_resume_rec;      // we paused a recording for Amber: resume it when Amber stops listening
 static bool s_was_listening;
 
 static void set_status(const char *t) { if (s_status) lv_label_set_text(s_status, t); }
 
-static void listening_ui(void)
+static bool amber_on(void) { return link_ptt_active() && !strcmp(link_ptt_side(), "amber"); }
+
+// One place draws the tap state machine: IDLE (Record) -> RECORDING (Pause) <-> PAUSED (Resume); Send / Discard while active.
+static void talk_ui(void)
 {
-    if (link_ptt_shared()) set_status(LV_SYMBOL_AUDIO "  listening (recording continues)");
-    else set_status(s_toggle ? LV_SYMBOL_AUDIO "  listening... tap to send" : LV_SYMBOL_AUDIO "  listening... release to send");
-    if (s_talk) lv_label_set_text(lv_obj_get_child(s_talk, 0), s_toggle ? LV_SYMBOL_OK "  Send" : LV_SYMBOL_AUDIO "  Hold to talk");
+    bool on = amber_on(), paused = on && link_ptt_paused();
+    if (s_talk) {
+        lv_label_set_text(lv_obj_get_child(s_talk, 0), !on ? LV_SYMBOL_AUDIO "  Record" : paused ? LV_SYMBOL_PLAY "  Resume" : LV_SYMBOL_PAUSE "  Pause");
+        lv_obj_set_style_bg_color(s_talk, lv_color_hex(!on ? 0xB3261E : paused ? 0x1F7A4D : 0x7A4A12), 0);
+    }
+    lv_obj_t *act[3] = {s_send, s_disc, s_timer};
+    for (int i = 0; i < 3; i++) {
+        if (!act[i]) continue;
+        if (on) lv_obj_remove_flag(act[i], LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(act[i], LV_OBJ_FLAG_HIDDEN);
+    }
+    if (s_list) { if (on) lv_obj_add_flag(s_list, LV_OBJ_FLAG_HIDDEN); else lv_obj_remove_flag(s_list, LV_OBJ_FLAG_HIDDEN); }
+    if (on) {
+        if (s_timer) {
+            uint32_t sec = link_ptt_ms() / 1000;
+            char b[40];
+            snprintf(b, sizeof(b), "%lu:%02lu%s", (unsigned long)(sec / 60), (unsigned long)(sec % 60), paused ? "  (paused)" : "");
+            lv_label_set_text(s_timer, b);
+        }
+        if (link_ptt_shared()) set_status(LV_SYMBOL_AUDIO "  listening (recording continues)");
+        else set_status(paused ? "Paused. Resume, or Send when done" : "Recording... Pause or Send when done (max 5 min)");
+    }
 }
+static void listening_ui(void) { talk_ui(); }
 
 static void close_sheet(void) { if (s_sheet) { lv_obj_delete(s_sheet); s_sheet = NULL; } }
 
-static bool start_talk(bool toggle);
+static bool start_talk(void);
 
 // ---- "mic in use" sheet (only for a recording that would lose audio) ----
-static void sheet_cancel(lv_event_t *e) { close_sheet(); set_status("Hold to talk to Amber"); }
+static void sheet_cancel(lv_event_t *e) { close_sheet(); set_status("Tap Record to talk to Amber"); }
 static void sheet_pause(lv_event_t *e)
 {
     close_sheet();
     if (!rec_pause_for_mic()) { set_status("Could not pause the recording"); return; }   // resumes by itself after Amber
-    start_talk(true);
+    start_talk();
 }
 static void sheet_save(lv_event_t *e)
 {
     close_sheet();
     rec_stop();                                  // writes the file and its bookmarks
     ui_msg("Recording saved");
-    start_talk(true);
+    start_talk();
 }
 static void show_sheet(void)
 {
     char who[16], what[40], b[120];
     uint32_t secs = 0, rate = 0;
     close_sheet();
-    if (!hw_mic_owner(who, sizeof(who), what, sizeof(what), &secs, &rate)) { start_talk(true); return; }
+    if (!hw_mic_owner(who, sizeof(who), what, sizeof(what), &secs, &rate)) { start_talk(); return; }
     s_sheet = lv_obj_create(s_scr);
     lv_obj_set_size(s_sheet, 410, 502);
     lv_obj_set_pos(s_sheet, 0, 0);
@@ -85,13 +109,13 @@ static void show_sheet(void)
 }
 
 // Starts listening. Returns false (and explains on screen) when it can't.
-static bool start_talk(bool toggle)
+static bool start_talk(void)
 {
     // an app we just closed (Tuner, Sound) may need a moment to hand the mic back
     for (int i = 0; i < 6; i++) {
         if (link_ptt_start_ex("amber", NULL)) {
-            s_toggle = toggle; hw_buzz(25); listening_ui();
-            printf("AMBER listening shared=%d toggle=%d\n", link_ptt_shared(), toggle);
+            hw_buzz(25); listening_ui();
+            printf("AMBER listening shared=%d\n", link_ptt_shared());
             return true;
         }
         if (link_ptt_error() != LINK_PTT_MIC_BUSY || rec_active()) break;
@@ -105,28 +129,25 @@ static bool start_talk(bool toggle)
 
 static void stop_talk(void)
 {
-    if (link_ptt_active() && !strcmp(link_ptt_side(), "amber")) { link_ptt_stop(); hw_buzz(20); set_status("Sent. Amber is thinking..."); }
-    s_toggle = false;
-    if (s_talk) lv_label_set_text(lv_obj_get_child(s_talk, 0), LV_SYMBOL_AUDIO "  Hold to talk");
+    if (amber_on()) { link_ptt_stop(); hw_buzz(20); set_status("Sent. Amber is thinking..."); }
+    talk_ui();
+}
+static void discard_talk(void)
+{
+    if (amber_on()) { link_ptt_cancel(); hw_buzz(20); set_status("Discarded"); }
+    talk_ui();
 }
 
-// Hold = talk while pressed. A short tap = start (toggle mode); the next tap = send.
+// Tap state machine: Record -> Pause <-> Resume. Send / Discard are their own buttons. Nothing needs holding.
 static void talk_ev(lv_event_t *e)
 {
-    lv_event_code_t c = lv_event_get_code(e);
-    static int64_t t_down;
-    static bool started_here;
-    if (c == LV_EVENT_PRESSED) {
-        t_down = lv_tick_get();
-        started_here = false;
-        if (link_ptt_active()) { stop_talk(); return; }            // tap while listening = send
-        started_here = start_talk(false);
-    } else if (c == LV_EVENT_RELEASED || c == LV_EVENT_PRESS_LOST) {
-        if (!started_here || !link_ptt_active()) return;
-        if (lv_tick_elaps(t_down) < 400) { s_toggle = true; listening_ui(); return; }   // a tap: keep listening
-        stop_talk();
-    }
+    if (!amber_on()) { start_talk(); return; }
+    link_ptt_pause(!link_ptt_paused());
+    hw_buzz(15);
+    talk_ui();
 }
+static void send_ev(lv_event_t *e) { stop_talk(); }
+static void disc_ev(lv_event_t *e) { discard_talk(); }
 
 static void rebuild(void)
 {
@@ -150,10 +171,10 @@ static void rebuild(void)
 
 static void poll(lv_timer_t *t)
 {
-    bool listening = link_ptt_active() && !strcmp(link_ptt_side(), "amber");
-    if (s_was_listening && !listening) {                          // finished (sent, or the 30 s cap)
-        s_toggle = false;
-        if (s_talk) lv_label_set_text(lv_obj_get_child(s_talk, 0), LV_SYMBOL_AUDIO "  Hold to talk");
+    bool listening = amber_on();
+    if (listening) talk_ui();                                     // keeps the timer running
+    if (s_was_listening && !listening) {                          // finished (sent, discarded, or the 5 min cap)
+        talk_ui();
         if (s_resume_rec) { s_resume_rec = false; rec_pause(false); ui_msg("Recording resumed"); }
     }
     s_was_listening = listening;
@@ -161,7 +182,7 @@ static void poll(lv_timer_t *t)
     if (g == s_gen) return;
     s_gen = g;
     link_amber_t m;
-    if (link_amber_get(0, &m) && !m.mine && !listening) set_status("Hold to talk to Amber");
+    if (link_amber_get(0, &m) && !m.mine && !listening) set_status("Tap Record to talk to Amber");
     rebuild();
 }
 
@@ -191,15 +212,12 @@ void app_amber_start(lv_obj_t *scr)
 {
     s_scr = scr;
     ui_title(scr, "Amber");
-    s_talk = ui_btn(scr, LV_SYMBOL_AUDIO "  Hold to talk", 226, 84, 0x7A4A12, NULL, NULL);
+    s_talk = ui_btn(scr, LV_SYMBOL_AUDIO "  Record", 226, 84, 0xB3261E, talk_ev, NULL);
     lv_obj_align(s_talk, LV_ALIGN_TOP_MID, -58, 74);
     s_mode = ui_btn(scr, "", 104, 84, 0x1E2633, mode_cb, NULL);
     lv_obj_align(s_mode, LV_ALIGN_TOP_MID, 120, 74);
     mode_show();
-    lv_obj_add_event_cb(s_talk, talk_ev, LV_EVENT_PRESSED, NULL);
-    lv_obj_add_event_cb(s_talk, talk_ev, LV_EVENT_RELEASED, NULL);
-    lv_obj_add_event_cb(s_talk, talk_ev, LV_EVENT_PRESS_LOST, NULL);
-    s_status = ui_label(scr, &lv_font_montserrat_14, C_DIM, link_ready() ? "Hold to talk (here or the watch button)" : "Phone not connected");
+    s_status = ui_label(scr, &lv_font_montserrat_14, C_DIM, link_ready() ? "Tap Record (or hold the watch button)" : "Phone not connected");
     lv_obj_align(s_status, LV_ALIGN_TOP_MID, 0, 166);
     s_list = lv_obj_create(scr);
     lv_obj_set_size(s_list, 360, 290);
@@ -210,7 +228,14 @@ void app_amber_start(lv_obj_t *scr)
     lv_obj_set_style_pad_row(s_list, 10, 0);
     lv_obj_set_flex_flow(s_list, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_scroll_dir(s_list, LV_DIR_VER);
-    s_gen = -1; s_toggle = false; s_was_listening = false;
+    s_timer = ui_label(scr, &lv_font_montserrat_28, C_TEXT, "0:00");
+    lv_obj_align(s_timer, LV_ALIGN_TOP_MID, 0, 214);
+    s_send = ui_btn(scr, LV_SYMBOL_OK "  SEND", 190, 96, 0x1F7A4D, send_ev, NULL);
+    lv_obj_align(s_send, LV_ALIGN_TOP_MID, -100, 280);
+    s_disc = ui_btn(scr, LV_SYMBOL_TRASH "  Discard", 170, 96, 0x3A3A3A, disc_ev, NULL);
+    lv_obj_align(s_disc, LV_ALIGN_TOP_MID, 104, 280);
+    s_gen = -1; s_was_listening = false;
+    talk_ui();
     poll(NULL);
     s_tmr = lv_timer_create(poll, 300, NULL);
 }
@@ -221,24 +246,20 @@ void app_amber_stop(void)
     for (int i = 0; i < 30 && link_ptt_active(); i++) vTaskDelay(pdMS_TO_TICKS(10));
     if (s_resume_rec) { s_resume_rec = false; rec_pause(false); }   // never leave a recording paused
     if (s_tmr) { lv_timer_delete(s_tmr); s_tmr = NULL; }
-    s_scr = s_status = s_list = s_talk = s_sheet = s_mode = NULL;
+    s_scr = s_status = s_list = s_talk = s_sheet = s_mode = s_send = s_disc = s_timer = NULL;
 }
 
-// Holding the watch button (display lock held): open Amber and listen while held; releasing sends.
-static bool s_hold_started;
+// Holding the watch button (display lock held): opens Amber and starts recording (no need to keep holding);
+// holding it again while recording sends. Release does nothing.
 void amber_hold(bool down)
 {
     int idx = -1;
     for (int i = 0; i < APP_COUNT; i++) if (!strcmp(APPS[i].name, "Amber")) idx = i;
-    if (idx < 0) return;
-    if (!down) {                                                   // released
-        if (s_hold_started && link_ptt_active() && !strcmp(link_ptt_side(), "amber")) stop_talk();
-        s_hold_started = false;
-        return;
-    }
+    if (idx < 0 || !down) return;
+    if (amber_on()) { stop_talk(); return; }
     char who[16] = "";
     bool app_mic = hw_mic_owner(who, sizeof(who), NULL, 0, NULL, NULL) && !rec_active() && !link_ptt_active();
     launcher_show_app(idx);                                        // stops Tuner/Sound/Translate: frees their mic
     if (app_mic && strcmp(who, "Amber")) { char m[48]; snprintf(m, sizeof(m), "Closed %s so Amber can listen", who); ui_msg(m); }
-    s_hold_started = start_talk(false);
+    start_talk();
 }

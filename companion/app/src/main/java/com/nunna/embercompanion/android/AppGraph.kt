@@ -381,6 +381,12 @@ object AppGraph {
 
     // ---------------------------------------------------------------- phone microphone (phone-only translate mode)
 
+    /** Tap-to-record microphone for Amber and phone-only Translate (RECORD / PAUSE / PLAY / SEND / DISCARD). */
+    val voice = VoiceRecorder()
+
+    /** SEND from the Amber screen: the clip is transcribed on the phone and goes through the same path as a watch utterance. */
+    suspend fun sendVoiceToAmber(audio16k: FloatArray) = talkToAmber(audio16k, null)
+
     private var mic: AudioRecord? = null
     private var micThread: Thread? = null
     @Volatile private var micRun = false

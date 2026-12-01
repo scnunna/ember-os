@@ -72,33 +72,12 @@ fun TranslateScreen(onBack: () -> Unit) {
         if (modelState !is DownloadState.Done) ModelCard()
         ErrorText(micError)
         InfoCard("With the watch") {
-            Text(if (phase == LinkPhase.CONNECTED) "Open Translate on the watch, hold the button and speak. The answer is spoken here and shown on the watch." else "Connect your watch to use it here.")
+            Text(if (phase == LinkPhase.CONNECTED) "Open Translate on the watch, tap a button, speak, then tap it again. The answer is spoken here and shown on the watch." else "Connect your watch to use it here.")
             live?.let { Text("Listening to the watch (${if (it == "me") "you" else "them"})...") }
         }
         InfoCard("With this phone only") {
-            Text("Hold a button while talking, then let go.")
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                for ((side, label) in listOf("me" to "I speak", "them" to "They speak")) {
-                    val active = recording == side
-                    Surface(
-                        color = if (active) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
-                        shape = MaterialTheme.shapes.large,
-                        modifier = Modifier.weight(1f).height(72.dp).pointerInput(side, busy) {
-                            detectTapGestures(onPress = {
-                                if (busy) return@detectTapGestures
-                                if (!hasMic()) { micPerm.launch(Manifest.permission.RECORD_AUDIO); return@detectTapGestures }
-                                if (AppGraph.micStart()) {
-                                    recording = side
-                                    tryAwaitRelease()
-                                    recording = null
-                                    val audio = AppGraph.micStop()
-                                    scope.launch { AppGraph.runTranslation(side, audio) }
-                                } else micError = Errors.MIC
-                            })
-                        },
-                    ) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(if (active) "Listening..." else label, color = MaterialTheme.colorScheme.onPrimary) } }
-                }
-            }
+            Text("Tap RECORD for who is speaking, talk, then tap SEND. You can pause and play it back first.")
+            VoiceControls(listOf("me" to "I speak", "them" to "They speak"), enabled = !busy, onSend = { side, audio -> scope.launch { AppGraph.runTranslation(side, audio) } }, onError = { micError = it })
         }
         if (busy) { Text("Working on it..."); LinearProgressIndicator(Modifier.fillMaxWidth()) }
         last?.let { r ->

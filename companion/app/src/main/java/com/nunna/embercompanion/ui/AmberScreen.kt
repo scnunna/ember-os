@@ -16,7 +16,7 @@ fun AmberScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var text by remember { mutableStateOf("") }
     Page("Amber", onBack) {
-        Text("Hold the watch button in the Amber app to talk, or type below. Your words are turned into text on this phone; only the text goes to Life OS (through Amber Gateway).", style = MaterialTheme.typography.bodySmall)
+        Text("Tap RECORD to talk to Amber (pause, play it back, then send), or tap Record in the Amber app on the watch, or type below. Your words are turned into text on this phone; only the text goes to Life OS (through Amber Gateway).", style = MaterialTheme.typography.bodySmall)
         if (lines.isEmpty()) Text("No messages yet.")
         lines.forEach { l ->
             Card(
@@ -29,6 +29,9 @@ fun AmberScreen(onBack: () -> Unit) {
                 }
             }
         }
+        var micError by remember { mutableStateOf<String?>(null) }
+        ErrorText(micError)
+        VoiceControls(listOf("amber" to "to Amber"), enabled = !busy, onSend = { _, audio -> scope.launch { AppGraph.sendVoiceToAmber(audio) } }, onError = { micError = it })
         OutlinedTextField(value = text, onValueChange = { text = it.take(1000) }, label = { Text("Tell Amber something") }, modifier = Modifier.fillMaxWidth())
         Button(enabled = text.isNotBlank() && !busy, onClick = { val t = text; text = ""; scope.launch { AppGraph.amber.submit(t) } }) { Text(if (busy) "Sending..." else "Send") }
     }

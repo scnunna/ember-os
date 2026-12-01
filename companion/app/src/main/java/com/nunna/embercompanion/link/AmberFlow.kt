@@ -70,7 +70,7 @@ class AmberFlow(
     /** Voice path: [text] is the transcript ("" when nothing was heard). */
     suspend fun heardVoice(text: String, ctx: Message.PttCtx?) {
         val t = text.trim()
-        if (t.isEmpty() || isNoiseCaption(t)) { send(Message.Amber("local", "I did not catch that. Hold the button and try again.", true)); return }
+        if (t.isEmpty() || isNoiseCaption(t)) { send(Message.Amber("local", "I did not catch that. Record again and try once more.", true)); return }
         send(Message.AmberHeard(cut(t)))
         submit(t, ctx, voice = true)
     }

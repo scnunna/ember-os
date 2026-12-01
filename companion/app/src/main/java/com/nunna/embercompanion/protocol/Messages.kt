@@ -63,7 +63,7 @@ sealed interface Message {
     data class Wifi(val ssid: String, val pass: String, val ip: String, val err: String?, val token: String = "") : Message
     /** [blocks] = number of AUDIO blocks sent (only meaningful on `off`), -1 if the watch did not say. */
     data class PttCtx(val ciSeq: Long, val slot: Int, val date: Int)
-    data class Ptt(val side: String, val on: Boolean, val rate: Int, val codec: String, val blocks: Int = -1, val ctx: PttCtx? = null) : Message
+    data class Ptt(val side: String, val on: Boolean, val rate: Int, val codec: String, val blocks: Int = -1, val ctx: PttCtx? = null, val cancel: Boolean = false) : Message
     data class PracticeSession(val date: Int, val start: String, val min: Int, val tool: String, val bpmMax: Int, val changes: Int)
     data class Practice(val sessions: List<PracticeSession>) : Message
     data class FindPhone(val on: Boolean) : Message
@@ -170,7 +170,7 @@ object MessageCodec {
         is Message.Wifi -> obj("wifi") {
             if (m.err != null) put("err", m.err) else { put("ssid", m.ssid); put("pass", m.pass); put("ip", m.ip); if (m.token.isNotEmpty()) put("token", m.token) }
         }
-        is Message.Ptt -> obj("ptt") { put("side", m.side); put("on", m.on); put("rate", m.rate); put("codec", m.codec); if (m.blocks >= 0) put("blocks", m.blocks)
+        is Message.Ptt -> obj("ptt") { put("side", m.side); put("on", m.on); put("rate", m.rate); put("codec", m.codec); if (m.blocks >= 0) put("blocks", m.blocks); if (m.cancel) put("cancel", true)
             m.ctx?.let { c -> put("ctx", buildJsonObject { put("ci_seq", c.ciSeq); put("slot", c.slot); put("date", c.date) }) } }
         is Message.Practice -> obj("practice") {
             put("sessions", JsonArray(m.sessions.map { s ->
@@ -240,7 +240,7 @@ object MessageCodec {
                 })
                 "wifi" -> Message.Wifi(o.str("ssid") ?: "", o.str("pass") ?: "", o.str("ip") ?: "", o.str("err"), o.str("token") ?: "")
                 "ptt" -> Message.Ptt(o.str("side") ?: "me", o.bool("on"), if (o.containsKey("rate")) o.int("rate") else 16000, o.str("codec") ?: "ima-adpcm", if (o.containsKey("blocks")) o.int("blocks") else -1,
-                    (o["ctx"] as? JsonObject)?.let { c -> Message.PttCtx(c.long("ci_seq"), c.int("slot"), c.int("date")) })
+                    (o["ctx"] as? JsonObject)?.let { c -> Message.PttCtx(c.long("ci_seq"), c.int("slot"), c.int("date")) }, o.bool("cancel"))
                 "practice" -> Message.Practice(o.arr("sessions").map {
                     Message.PracticeSession(it.int("date"), it.str("start") ?: "", it.int("min"), it.str("tool") ?: "", it.int("bpm_max"), it.int("changes"))
                 })

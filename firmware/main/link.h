@@ -42,7 +42,11 @@ bool link_weather(char *out, size_t n); // "-2°C  Snow" ; false if none / older
 // ---- translation ----
 bool link_ptt_start(bool me);           // starts mic -> ADPCM -> AUDIO stream (false if not connected / mic busy)
 bool link_ptt_start_ex(const char *side, const char *ctx_json);   // side "me" / "them" / "amber"; ctx = JSON object or NULL
-void link_ptt_stop(void);
+void link_ptt_stop(void);                  // end the utterance and send it
+void link_ptt_cancel(void);                // end the utterance and tell the phone to drop it (ptt off + cancel:true)
+void link_ptt_pause(bool pause);           // pause/resume the SAME utterance: no frames while paused, no new ptt on/off
+bool link_ptt_paused(void);
+uint32_t link_ptt_ms(void);                // recorded (unpaused) milliseconds so far
 #define LINK_PTT_MIC_BUSY 1    // someone else owns the mic (hw_mic_owner says who)
 #define LINK_PTT_NO_PHONE 2    // phone not connected (or link too slow for audio)
 int  link_ptt_error(void);     // why the last link_ptt_start_ex failed

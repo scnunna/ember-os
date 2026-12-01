@@ -243,19 +243,44 @@ async def main():
         await ph.send({'t': 'tr_cfg', 'me': 'en', 'them': 'fr'})
         usb(s, 'launch 10', 'CMD launch')
         ph.audio.clear()
-        usb(s, 'hold 107 410 1500', 'CMD hold', 8)          # hold the "Me" button 1.5 s
+        usb(s, 'tap 107 410', 'CMD tap', 5)                 # tap the "Me" button: start (no holding)
         on = await ph.wait('ptt', 3, lambda m: m.get('on') is True)
+        await asyncio.sleep(1.5)
+        usb(s, 'tap 107 410', 'CMD tap', 5)                 # tap again: stop + translate
         off = await ph.wait('ptt', 4, lambda m: m.get('on') is False)
         n = len(ph.audio)
         seqs = [a[0] for a in ph.audio]
         gaps = sum(((seqs[i] - seqs[i - 1]) & 0xFF) != 1 for i in range(1, len(seqs)))
         check(on and on.get('side') == 'me' and on.get('codec') == 'ima-adpcm' and off, 'push-to-talk start/stop events', (on, off))
-        check(n >= 60 and all(len(a) == 133 for a in ph.audio), 'audio blocks stream while holding (1.5 s ~ 90 blocks of 133 B)', f'{n} blocks')
+        check(n >= 60 and all(len(a) == 133 for a in ph.audio), 'audio blocks stream while recording (1.5 s ~ 90 blocks of 133 B)', f'{n} blocks')
         check(n and gaps <= max(2, n // 20), 'audio sequence numbers mostly continuous (lost blocks <= 5%)', f'{gaps} gaps')
         if n:
             pcm = sum((ember_adpcm.decode_block(a) for a in ph.audio), [])
             rms = math.sqrt(sum(x * x for x in pcm) / len(pcm))
             check(10 < rms < 20000, 'decoded audio is real microphone sound (not silence, not clipping)', f'rms {rms:.0f}')
+        # Amber tap state machine: Record -> Pause (frames stop, same utterance) -> Resume -> Send; no second "ptt on", one "ptt off"
+        usb(s, 'launch 12', 'CMD launch'); await asyncio.sleep(0.8)
+        ph.audio.clear()
+        usb(s, 'tap 147 116', 'CMD tap', 5)                 # Record
+        on = await ph.wait('ptt', 3, lambda m: m.get('on') is True and m.get('side') == 'amber')
+        await asyncio.sleep(1.2)
+        usb(s, 'tap 147 116', 'CMD tap', 5)                 # Pause
+        await asyncio.sleep(0.5); n1 = len(ph.audio)
+        await asyncio.sleep(1.5); n2 = len(ph.audio)
+        check(on and n1 >= 30 and n2 - n1 <= 2, 'Amber Pause stops the audio frames (utterance stays open)', (n1, n2))
+        usb(s, 'tap 147 116', 'CMD tap', 5)                 # Resume
+        await asyncio.sleep(1.2); n3 = len(ph.audio)
+        check(n3 - n2 >= 30, 'Amber Resume continues streaming into the same utterance', (n2, n3))
+        usb(s, 'tap 105 328', 'CMD tap', 5)                 # Send
+        off = await ph.wait('ptt', 4, lambda m: m.get('on') is False)
+        check(off and not off.get('cancel') and off.get('blocks', 0) >= n3 - 2, 'Amber Send ends the one utterance with the full block count', off)
+        ph.audio.clear()
+        usb(s, 'tap 147 116', 'CMD tap', 5); await ph.wait('ptt', 3, lambda m: m.get('on') is True)
+        await asyncio.sleep(0.6)
+        usb(s, 'tap 309 328', 'CMD tap', 5)                 # Discard
+        off = await ph.wait('ptt', 4, lambda m: m.get('on') is False)
+        check(off and off.get('cancel') is True, 'Amber Discard ends the utterance with cancel:true (phone drops it)', off)
+        usb(s, 'launch 10', 'CMD launch'); await asyncio.sleep(0.5)
         await ph.send({'t': 'tr', 'side': 'me', 'src': 'Where is the train station?', 'dst': 'Où est la gare ?'})
         await asyncio.sleep(0.8)
         lb = labels(s)

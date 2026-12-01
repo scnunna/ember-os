@@ -59,6 +59,32 @@ class LinkControllerTest {
         assertEquals(listOf("HelloReq", "Time"), watch.types().take(2))
     }
 
+    @Test fun pttPauseGapDoesNotEndTheUtteranceAndCancelDropsIt() {
+        val b = javaClass.getResourceAsStream("/link_vectors.json")!!.readBytes().decodeToString()
+        val hex = Regex("\"([0-9a-f]{266})\"").findAll(b).map { it.groupValues[1] }.toList()
+        val blocks = hex.map { h -> ByteArray(h.length / 2) { h.substring(2 * it, 2 * it + 2).toInt(16).toByte() } }
+        val clips = ArrayList<PttClip>()
+        var cancelled = 0
+        link.onPttClip = { clips += it }
+        link.onPttCancel = { cancelled++ }
+        link.onReady(247)
+        // record, pause (watch just stops sending frames: no ptt message), resume, send: ONE clip with every block
+        watch.say(Message.Ptt("amber", true, 16000, "ima-adpcm"))
+        watch.audio(blocks[0])
+        assertTrue(clips.isEmpty()) // a gap of any length is not the end
+        watch.audio(blocks[1])
+        watch.say(Message.Ptt("amber", false, 16000, "ima-adpcm", 2))
+        assertEquals(1, clips.size)
+        assertTrue(clips[0].complete)
+        // discard: ptt off with cancel -> no clip
+        watch.say(Message.Ptt("amber", true, 16000, "ima-adpcm"))
+        watch.audio(blocks[0])
+        watch.say(Message.Ptt("amber", false, 16000, "ima-adpcm", 1, null, true))
+        assertEquals(1, clips.size)
+        assertEquals(1, cancelled)
+        assertEquals(true, (MessageCodec.decode("{\"t\":\"ptt\",\"side\":\"amber\",\"on\":false,\"blocks\":1,\"cancel\":true}") as Message.Ptt).cancel)
+    }
+
     @Test fun pttOffCarriesBlockCount() {
         val b = javaClass.getResourceAsStream("/link_vectors.json")!!.readBytes().decodeToString()
         val hex = Regex("\"([0-9a-f]{266})\"").findAll(b).map { it.groupValues[1] }.toList()

@@ -29,7 +29,7 @@ class TranslateFlow(
     private suspend fun runInner(side: String, samples16k: FloatArray, myLang: String, theirLang: String): TranslateResult {
         val from = if (side == "me") myLang else theirLang
         val to = if (side == "me") theirLang else myLang
-        if (samples16k.size < 16000 / 5) return TranslateResult(side, "", "", "TR-01: That was too short. Hold the button and speak a little longer.")
+        if (samples16k.size < 16000 / 5) return TranslateResult(side, "", "", "TR-01: That was too short. Record a little longer.")
         val heard = try { transcribe(samples16k, from).trim() } catch (e: Exception) {
             return TranslateResult(side, "", "", "TR-02: Could not turn the speech into text. ${e.message ?: "Check that the speech model is downloaded."}")
         }

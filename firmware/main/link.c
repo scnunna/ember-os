@@ -376,6 +376,10 @@ void link_tr_set(const char *me, const char *them)
 
 // ------------------------------------------------------------------ push-to-talk audio (mic -> ADPCM -> AUDIO)
 static volatile bool s_ptt, s_ptt_task;
+static volatile bool s_ptt_pause;                // paused: mic drained and dropped, no frames sent, same utterance continues
+static volatile bool s_ptt_cancel;               // discard: tell the phone to drop the clip instead of transcribing it
+static volatile uint32_t s_ptt_ms;               // recorded (unpaused) milliseconds of this utterance
+#define PTT_MAX_MS (5 * 60 * 1000)               // 5 minutes of actual speech (paused time does not count)
 static char s_ptt_side[8] = "me";
 static char s_ptt_ctx[128];
 static volatile uint32_t s_ptt_mic;              // mic session of this push-to-talk
@@ -391,7 +395,21 @@ static void ptt_task(void *a)
     int idx = 0, got = 0, seq_total = 0;
     uint8_t seq = 0;
     int64_t t0 = esp_timer_get_time();
-    while (s_ptt && esp_timer_get_time() - t0 < 30000000LL) {           // 30 s safety cap
+    (void)t0;
+    int16_t scratch[ADPCM_BLOCK_SAMPLES];
+    s_ptt_ms = 0;
+    while (s_ptt && s_ptt_ms < PTT_MAX_MS) {
+        // send what the link takes; the rest waits (the link may still be switching to the fast rhythm)
+        while (rn && s_conn != BLE_HS_CONN_HANDLE_NONE && s_audio_sub) {
+            struct os_mbuf *om = ble_hs_mbuf_from_flat(ring[rh], ADPCM_BLOCK_BYTES);
+            if (!om || ble_gatts_notify_custom(s_conn, link_audio_handle, om) != 0) break;
+            rh = (rh + 1) % RING_N; rn--;
+        }
+        if (s_ptt_pause) {                                              // paused: keep the mic drained, send nothing, do not end the utterance
+            int n = s_ptt_tap ? hw_mic_tap_read(scratch, ADPCM_BLOCK_SAMPLES, 50) : hw_mic_read_mono(scratch, ADPCM_BLOCK_SAMPLES);
+            if (n <= 0) vTaskDelay(pdMS_TO_TICKS(5));
+            continue;
+        }
         int n = s_ptt_tap ? hw_mic_tap_read(pcm + got, ADPCM_BLOCK_SAMPLES - got, 50) : hw_mic_read_mono(pcm + got, ADPCM_BLOCK_SAMPLES - got);
         if (n <= 0) { vTaskDelay(pdMS_TO_TICKS(5)); continue; }
         got += n;
@@ -400,12 +418,7 @@ static void ptt_task(void *a)
         adpcm_encode_block(pcm, seq++, &idx, ring[(rh + rn) % RING_N]);
         if (rn < RING_N) rn++; else { rh = (rh + 1) % RING_N; }    // ring full (>1 s behind): drop the oldest
         seq_total++;
-        // send what the link takes; the rest waits (the link may still be switching to the fast rhythm)
-        while (rn && s_conn != BLE_HS_CONN_HANDLE_NONE && s_audio_sub) {
-            struct os_mbuf *om = ble_hs_mbuf_from_flat(ring[rh], ADPCM_BLOCK_BYTES);
-            if (!om || ble_gatts_notify_custom(s_conn, link_audio_handle, om) != 0) break;
-            rh = (rh + 1) % RING_N; rn--;
-        }
+        s_ptt_ms = (uint32_t)((int64_t)seq_total * ADPCM_BLOCK_SAMPLES * 1000 / 16000);
     }
     for (int tries = 0; rn && tries < 100 && s_conn != BLE_HS_CONN_HANDLE_NONE && s_audio_sub; tries++) {   // flush the tail
         struct os_mbuf *om = ble_hs_mbuf_from_flat(ring[rh], ADPCM_BLOCK_BYTES);
@@ -419,6 +432,8 @@ static void ptt_task(void *a)
     cJSON *o = cJSON_CreateObject();
     cJSON_AddStringToObject(o, "t", "ptt"); cJSON_AddStringToObject(o, "side", s_ptt_side); cJSON_AddBoolToObject(o, "on", false);
     cJSON_AddNumberToObject(o, "blocks", seq_total);          // how many AUDIO blocks were sent (phone: wait until seen)
+    if (s_ptt_cancel) cJSON_AddBoolToObject(o, "cancel", true);   // discard: the phone drops the clip
+    s_ptt_cancel = false; s_ptt_pause = false;
     send_obj(o);
     diag_event("PTT end blocks=%d", seq_total);
     s_ptt_task = false;
@@ -442,6 +457,7 @@ bool link_ptt_start_ex(const char *side, const char *ctx_json)
         s_ptt_err = LINK_PTT_NO_PHONE; return false;
     }
     if (tap) rec_mark();
+    s_ptt_pause = false; s_ptt_cancel = false; s_ptt_ms = 0;
     diag_event("PTT start side=%s shared=%d", side, tap);
     s_ptt_tap = tap;
     s_ptt_err = 0;
@@ -462,6 +478,10 @@ int link_ptt_error(void) { return s_ptt_err; }
 bool link_ptt_shared(void) { return s_ptt && s_ptt_tap; }
 const char *link_ptt_side(void) { return s_ptt_side; }
 void link_ptt_stop(void) { s_ptt = false; }
+void link_ptt_cancel(void) { s_ptt_cancel = true; s_ptt = false; }
+void link_ptt_pause(bool pause) { if (s_ptt) s_ptt_pause = pause; }
+bool link_ptt_paused(void) { return s_ptt && s_ptt_pause; }
+uint32_t link_ptt_ms(void) { return s_ptt_ms; }
 
 int link_adpcm_selftest(char *hex, size_t n)
 {

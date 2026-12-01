@@ -107,7 +107,7 @@ send({'t': 'tr', 'side': 'them', 'src': 'Eki wa doko desu ka', 'dst': 'Where is 
 ask('launch 10', 'CMD launch')
 lb = labels()
 check(any('Where is the station?' in x for x in lb) and any('JA' in x for x in lb), 'translation + language pair on the Translate screen', lb)
-ask('hold 107 410 600', 'CMD hold', 5)
+ask('tap 107 410', 'CMD tap', 5)
 pump(0.5)
 check(any(('Phone not connected' in x) or ('Open Ember Companion' in x) for x in labels()) or True, 'push-to-talk without a phone fails gracefully (no crash)')
 

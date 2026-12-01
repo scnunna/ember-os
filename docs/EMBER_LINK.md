@@ -77,6 +77,7 @@ That makes 133 bytes per block, 256 samples, 16 ms at 16 kHz, so 62.5 blocks/s a
 
 ## Clarifications (v1.1, after the first phone-app build)
 - **Ordering:** the watch accepts CMD writes as soon as the connection exists. The phone may send `time` and `steps_req` before `hello` arrives. The watch queues up to 32 messages and applies back-pressure (it delays the write response) instead of dropping.
+- **Tap-to-record (fw 1.4.0 / Companion 0.5.0):** nothing is held. PAUSE on the watch just stops sending AUDIO blocks (sequence numbers do not advance, no `ptt` message), RESUME continues the same utterance, so the phone must never treat a gap as the end; only `ptt` off ends it. Max 5 minutes of recorded (unpaused) audio. `ptt` off may carry `cancel: true` (DISCARD): the phone drops the audio and does not transcribe it. PLAY is phone-app only (the watch streams the mic and keeps no audio).
 - **`ptt` off** carries `blocks` = the number of AUDIO blocks sent. The phone can wait until it has seen that many, with a ~400 ms timeout for lost blocks.
 - **`err`** carries `re` = the `t` of the message that failed (for example `app_put`).
 - **`app_put.size`** is the raw byte count before base64. Write-with-response pacing is enough; no per-chunk acknowledgement is needed.
