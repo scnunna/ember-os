@@ -41,6 +41,7 @@ fun SpeechPacksCard() {
                             val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                                 runCatching { AppGraph.multi.selfTest(if (p == SpeechPacks.EU) com.nunna.embercompanion.protocol.LangPick.EU else p.langs[0]) }
                             }
+                            r.exceptionOrNull()?.let { e -> runCatching { com.nunna.embercompanion.crashLog.record("CAUGHT", e) } }
                             testOut = testOut + (p.id to r.fold({ "${it.first}  (${"%.1f".format(it.second)} s)" }, { userMessage(it.message, Errors.STT_FAIL) }))
                         }
                     }) { Text("Test") }
