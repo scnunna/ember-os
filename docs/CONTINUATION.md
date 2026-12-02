@@ -1,5 +1,40 @@
 # Continuation notes (start here in a new session)
 
+## START HERE - state on 2026-12-02 (newest first; older sections below are history)
+
+### What is LIVE
+| Part | Version | Where | Live? |
+|---|---|---|---|
+| Watch firmware | 1.4.0 (tap-to-record voice) | `firmware/` | **NOT flashed yet**: the watch was not on USB on 12-02. Last flashed build is the 11-22 one (1.1 + Translate error display). |
+| Ember Companion (phone) | 0.5.0 | `companion/app` | Published on the install page 12-02. **Owner installs it** (not installed by an agent). |
+| Ember Gateway (phone) | 0.3.0 | `companion/gateway` | Published on the install page 12-02. Install BEFORE Companion. |
+| Install page | - | Life OS server route `/ember/` (served from the `ember-dist` folder next to the server, NOT from the web build) | Restored 12-02 (it was wiped by a web deploy on 11-30). |
+| Amber server | Life OS repo (private) | | Deployed. |
+
+### Next steps (in order)
+1. Owner: plug the watch in -> `cd firmware; .uild.ps1 flash` (aborts if the build fails), then `python tools/amber_test.py COM3`, `python tools/wake_test.py COM3`, and the watch's built-in `touch` self-test (shell command `touch`).
+2. Owner: install Gateway, then Companion from the install page; in Companion -> Travel translate download the Gemma translation model (~2.6 GB, Wi-Fi + charging, tap Approve in Gateway); pick a better speech model in Settings.
+3. Test Translate EN<->FR. Every phone-side failure now shows on the watch as a TR-xx code (TR-03 nothing heard, TR-06 model missing).
+4. Battery: one real unplugged day, then read `diaglog` SNAP lines: `sleep=%` (meter fixed 11-18) and `block=` (why sleep was refused).
+5. Open: /flash file system leak (~6.8 MB, see below) - reformat after backing up, needs owner OK.
+
+### Known issues
+- 11-22: simulated touches (shell `tap`/`hold`) stopped working until a reflash; a plain reset did not fix it. Cause unknown. New shell command `hit x y` shows which object a touch lands on. If the owner reports a dead touch screen, start there.
+- Phone not visible to the laptop over USB on 11-22 (charge-only USB mode). For adb: USB mode = File transfer + accept "Allow USB debugging", or wireless debugging.
+
+### Rules (owner)
+- NEVER ring, call or ping the owner's phone without asking. Tests use `ember.open_watch()` which switches the watch radio OFF by default.
+- Never install apps on the phone yourself; publish to the install page and tell the owner.
+- This repo is PUBLIC: no hostnames, paths with user names, emails or keys in files or commits.
+- C string literals with `
+`: edit them with the Edit tool only (shell/Python edits turned them into real newlines several times).
+
+### Handy commands
+- Crash: diag shows `CRASHINFO core reason bt=...` -> `xtensa-esp32s3-elf-addr2line -pfiaC -e build/<app>.elf <addresses>`.
+- Power: `pwr` (block= reason), `pmstats`, `lpforce <minutes>` (battery sleep rules on USB, turns itself off).
+- Translate UI: tap the language pair = swap, gear = pick languages. Amber app: Voice/Text chip, BOOT click toggles.
+
+
 ## 2026-11-16 overnight (owner asleep: DO NOT touch his phone - no rings, no installs)
 - BIGGEST battery bug found: the I2S driver's power lock (APB_FREQ_MAX) was held ~98 % of the time with no audio playing
   -> light sleep NEVER happened. Cause: the BSP enables both I2S channels behind esp_codec_dev's back; esp_codec_dev
