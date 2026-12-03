@@ -1,5 +1,13 @@
 # Continuation notes (start here in a new session)
 
+## START HERE - update 2026-12-03 (overrides the 12-02 table below where they differ)
+- Companion 0.5.0 IS installed on the owner's Pixel 8 (2026-12-01, the owner asked for it over adb; launch + Amber screen checked, no crash).
+  Recording, Pause, Play and Send on the phone were not exercised yet.
+- Watch firmware 1.4.0 still NOT flashed (watch not on USB).
+- Fix next: the Companion RECORD button label is dark purple on orange (low contrast) -> `ui/VoiceControls.kt`, ship 0.5.1.
+- Server side (Onboarding Studio, Amber Desk tap recorder, voice everywhere): see the private Life OS repo, `lifeos/docs/AMBER_CONTINUATION.md`.
+- If the owner reports that the microphone "sends silence" on the laptop: check the Windows mute state of the headset mic first (it was muted on 12-02).
+
 ## START HERE - state on 2026-12-02 (newest first; older sections below are history)
 
 ### What is LIVE
