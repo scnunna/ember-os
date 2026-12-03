@@ -1,4 +1,4 @@
-// Notes: meeting summaries + action items sent back by the Amber Companion app (Ember Link "note" messages,
+// Notes: meeting summaries + action items sent back by the Amber Companion app (Amber Link "note" messages,
 // stored as /flash/notes/<recording>.json). Tap a note to read it; long-press "Delete" to remove it.
 #include <stdio.h>
 #include <string.h>

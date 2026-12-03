@@ -27,7 +27,7 @@ void face_create(lv_obj_t *scr)
     lv_obj_align(s_bell, LV_ALIGN_TOP_LEFT, 16, 10);
     s_time = ui_label(scr, &lv_font_montserrat_48, C_TEXT, "--:--");
     lv_obj_align(s_time, LV_ALIGN_TOP_MID, 0, 38);
-    s_wx = ui_label(scr, &lv_font_montserrat_14, C_DIM, "");       // weather from the phone (Ember Companion)
+    s_wx = ui_label(scr, &lv_font_montserrat_14, C_DIM, "");       // weather from the phone (Amber Companion)
     lv_obj_align(s_wx, LV_ALIGN_TOP_MID, 0, 130);
     s_date = ui_label(scr, &lv_font_montserrat_20, C_DIM, "");
     lv_obj_align(s_date, LV_ALIGN_TOP_MID, 0, 104);

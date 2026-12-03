@@ -135,7 +135,7 @@ void app_main(void)
     cmd_start();
     power_start();
     MEM("up");
-    ESP_LOGI("watch", "Ember OS " EMBER_VERSION " up (wake cause %d)", power_wake_cause());
+    ESP_LOGI("watch", "Amber OS " AMBER_VERSION " up (wake cause %d)", power_wake_cause());
 #ifdef WATCH_SNAP
     snap_start();
 #endif

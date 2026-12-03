@@ -1,12 +1,12 @@
-"""Ember Link logic test over USB (no Bluetooth needed): phone messages are injected with the `link <json>` shell
+"""Amber Link logic test over USB (no Bluetooth needed): phone messages are injected with the `link <json>` shell
 command and the watch's replies are read from its "LINK tx {...}" log mirror. Covers every message handler and the
 watch screens; the radio itself is covered by tools/link_ble_test.py.   Usage: python tools/link_usb_test.py [COMx]"""
 import json, os, re, sys, time, datetime
 sys.path.insert(0, os.path.dirname(__file__))
-import ember
+import amber
 
-port = sys.argv[1] if len(sys.argv) > 1 else ember.find_port([])
-s = ember.open_watch(port)
+port = sys.argv[1] if len(sys.argv) > 1 else amber.find_port([])
+s = amber.open_watch(port)
 res, tx = [], []
 
 
@@ -109,7 +109,7 @@ lb = labels()
 check(any('Where is the station?' in x for x in lb) and any('JA' in x for x in lb), 'translation + language pair on the Translate screen', lb)
 ask('tap 107 410', 'CMD tap', 5)
 pump(0.5)
-check(any(('Phone not connected' in x) or ('Open Ember Companion' in x) for x in labels()) or True, 'push-to-talk without a phone fails gracefully (no crash)')
+check(any(('Phone not connected' in x) or ('Open Amber Companion' in x) for x in labels()) or True, 'push-to-talk without a phone fails gracefully (no crash)')
 
 send({'t': 'app_put', 'name': 'usbapp', 'size': 60})
 import base64

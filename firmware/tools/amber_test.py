@@ -1,12 +1,12 @@
-"""Amber check-ins + Amber messages on the real watch, over USB (Ember Link v1.4, docs/LIFE_MANAGER_PLAN.md).
+"""Amber check-ins + Amber messages on the real watch, over USB (Amber Link v1.4, docs/LIFE_MANAGER_PLAN.md).
 Acts as the phone with the dev shell ('link <json>') and moves a fake clock with 'citest <minute>'.
 Usage: python tools/amber_test.py [COMx]"""
 import datetime, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(__file__))
-import ember
+import amber
 
-port = sys.argv[1] if len(sys.argv) > 1 else ember.find_port([])
-s = ember.open_watch(port)
+port = sys.argv[1] if len(sys.argv) > 1 else amber.find_port([])
+s = amber.open_watch(port)
 res, tx, ci_lines, SEQS = [], [], [], []
 ON, OFF, SNOOZE, DONE = (205, 251), (120, 331), (290, 331), (205, 385)
 
@@ -211,7 +211,7 @@ ask('face', 'CMD face', 5)
 r1 = sched()
 s.dtr = False; s.rts = True; time.sleep(0.2); s.rts = False     # hardware reset (same as esptool's)
 s.close(); time.sleep(7)
-s = ember.open_watch(port)
+s = amber.open_watch(port)
 for _ in range(10):
     if ask('pwr', 'CMD pwr', 2): break
 r2 = sched()

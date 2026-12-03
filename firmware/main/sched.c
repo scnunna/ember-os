@@ -1,4 +1,4 @@
-// Amber check-ins (docs/LIFE_MANAGER_PLAN.md rev 2, Ember Link v1.4):
+// Amber check-ins (docs/LIFE_MANAGER_PLAN.md rev 2, Amber Link v1.4):
 //  * keeps the day's plan (time blocks + check-in slots from Life OS, sent by the phone as "sched") in NVS
 //  * asks "Kept up?" at fixed slots (default 08:00 12:00 16:00 20:00 and 00:00 end of day) from the watch's own clock,
 //    so it works without the phone

@@ -57,7 +57,7 @@ Word lists: app assets `vocab/<lang>.txt` (version line; a newer `starter-<lang>
 in Settings. EU pack gets a generated `bpe.vocab` (tokens with score -id) so hotwords work there too.
 
 ### Laptop -> phone
-1. `python make_manifests.py %LOCALAPPDATA%\nunna\models\phone <repo>\companion\app\src\main\java\com\nunna\embercompanion\android\PackManifests.kt`
+1. `python make_manifests.py %LOCALAPPDATA%\nunna\models\phone <repo>\companion\app\src\main\java\com\nunna\ambercompanion\android\PackManifests.kt`
    (writes MANIFEST.sha256 per pack; the app pins each manifest's checksum - rebuild the app after changing a pack)
 2. `.\push-packs.ps1` (all) or `.\push-packs.ps1 lang-te` - adb push -> /data/local/tmp -> run-as copy into files/models/<pack>
 3. Phone: Companion > Settings > Speech languages > Check files.

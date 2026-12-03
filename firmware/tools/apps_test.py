@@ -3,12 +3,12 @@ For each app: open it, read the screen, tap every button twice, watch for Lua er
 check app-specific behaviour. Usage: python tools/apps_test.py [COMx]"""
 import sys, os, time, re, datetime
 sys.path.insert(0, os.path.dirname(__file__))
-import ember
+import amber
 
-port = sys.argv[1] if len(sys.argv) > 1 else ember.find_port([])
-s = ember.open_watch(port)
+port = sys.argv[1] if len(sys.argv) > 1 else amber.find_port([])
+s = amber.open_watch(port)
 res, log = [], []
-BAD = re.compile(r'EMBER ERROR|Guru Meditation|abort\(\)|Rebooting|ESP-ROM|assert failed|Backtrace', re.I)
+BAD = re.compile(r'AMBER ERROR|Guru Meditation|abort\(\)|Rebooting|ESP-ROM|assert failed|Backtrace', re.I)
 
 
 def read_until(prefix, timeout):

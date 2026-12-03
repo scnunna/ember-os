@@ -1,4 +1,4 @@
-// Ember Link v1 (docs/EMBER_LINK.md): JSON messages over the CMD/EVT characteristics, ADPCM audio on AUDIO.
+// Amber Link v1 (docs/AMBER_LINK.md): JSON messages over the CMD/EVT characteristics, ADPCM audio on AUDIO.
 // RX runs in the NimBLE host task only long enough to reassemble a message; everything else happens in link_task.
 #include "esp_attr.h"
 #include <stdio.h>
@@ -31,7 +31,7 @@
 #include "speak.h"
 
 static const char *TAG = "link";
-#define FW_VERSION EMBER_VERSION  /* one version everywhere (was a stale "1.2" copy) */
+#define FW_VERSION AMBER_VERSION  /* one version everywhere (was a stale "1.2" copy) */
 #define MAX_MSG 4096
 
 // eb3f00NN-6d62-4f53-8a1e-656d6265720a, little-endian for NimBLE

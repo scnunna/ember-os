@@ -2,10 +2,10 @@
 uses. Run at the end of test sessions so test audio never fills the watch. Usage: python tools/clean_test_recs.py [COMx] [--all]"""
 import datetime, json, os, sys, time
 sys.path.insert(0, os.path.dirname(__file__))
-import ember
-port = next((a for a in sys.argv[1:] if not a.startswith('--')), None) or ember.find_port([])
+import amber
+port = next((a for a in sys.argv[1:] if not a.startswith('--')), None) or amber.find_port([])
 everything = '--all' in sys.argv
-s = ember.open_watch(port)
+s = amber.open_watch(port)
 def recs():
     s.write(b'link {"t":"recs_req"}\n'); t0 = time.time()
     while time.time() - t0 < 4:

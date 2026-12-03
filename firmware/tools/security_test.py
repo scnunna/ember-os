@@ -1,11 +1,11 @@
-"""Security checks (Ember Link v1.2, S1-S4) over USB. Usage: python tools/security_test.py [COMx]
+"""Security checks (Amber Link v1.2, S1-S4) over USB. Usage: python tools/security_test.py [COMx]
 The radio-side checks (unpaired phone refused) are in link_ble_test.py and need the laptop's Bluetooth."""
 import json, os, re, sys, time, base64
 sys.path.insert(0, os.path.dirname(__file__))
-import ember
+import amber
 
-port = sys.argv[1] if len(sys.argv) > 1 else ember.find_port([])
-s = ember.open_watch(port)
+port = sys.argv[1] if len(sys.argv) > 1 else amber.find_port([])
+s = amber.open_watch(port)
 res, tx = [], []
 DENY, ALLOW = (104, 407), (306, 407)
 

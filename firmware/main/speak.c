@@ -1,5 +1,5 @@
 // Amber speaks: the phone turns Amber's reply into speech (offline TTS), encodes it as AUDIO-format IMA-ADPCM blocks
-// and writes them to the SPK characteristic (Ember Link v1.5). This plays them on the watch speaker.
+// and writes them to the SPK characteristic (Amber Link v1.5). This plays them on the watch speaker.
 //  * a 2 s jitter buffer in PSRAM (the phone runs up to 1 s ahead), playback starts after ~200 ms of audio
 //  * never while the mic is in use (meeting recording, Amber listening) -> say_skip
 //  * a BOOT press stops it; it ends on say_end (after playing out) or after 3 s without audio

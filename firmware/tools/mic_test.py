@@ -2,10 +2,10 @@
 Usage: python tools/mic_test.py [COMx]"""
 import os, re, sys, time
 sys.path.insert(0, os.path.dirname(__file__))
-import ember
+import amber
 
-port = sys.argv[1] if len(sys.argv) > 1 else ember.find_port([])
-s = ember.open_watch(port)
+port = sys.argv[1] if len(sys.argv) > 1 else amber.find_port([])
+s = amber.open_watch(port)
 res = []
 AMBER, TUNER = 12, 2
 PAUSE, SAVE, KEEP = (205, 234), (205, 322), (205, 407)

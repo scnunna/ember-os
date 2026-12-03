@@ -1,6 +1,6 @@
 # What OS options exist for the ESP32-S3-Touch-AMOLED-2.06? (researched 2026-11-13)
 
-Short answer: there are demos and hobby firmwares, but **no OS that is both power-first and programmable without reflashing**. That is why Ember OS exists.
+Short answer: there are demos and hobby firmwares, but **no OS that is both power-first and programmable without reflashing**. That is why Amber OS exists.
 
 | Option | What it is | Power management | Add apps without reflashing? | Verdict |
 |---|---|---|---|---|
@@ -19,6 +19,6 @@ Short answer: there are demos and hobby firmwares, but **no OS that is both powe
 - The programmable ones ignore power.
 - Our own firmware already had verified drivers for this exact board: display flush fix, touch, steps, recorder and BLE.
 
-Ember OS adds the two missing pieces on top of those drivers: a sleep-first power manager and a sandboxed Lua app runtime.
+Amber OS adds the two missing pieces on top of those drivers: a sleep-first power manager and a sandboxed Lua app runtime.
 
 Other sources: [Waveshare docs](https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-2.06) · [Waveshare GitHub](https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06)

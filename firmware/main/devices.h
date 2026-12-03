@@ -24,5 +24,5 @@ void devices_prefer(int i);                        // "use this device": drop th
 // called by ble.c
 void devices_on_secure(uint16_t conn);             // registers/updates the peer, enforces preference, reads its name
 void devices_on_disconnect(void);
-void devices_set_name_current(const char *name);   // from Ember Companion's phone_info
+void devices_set_name_current(const char *name);   // from Amber Companion's phone_info
 void devices_print(void);                          // USB shell "devices"

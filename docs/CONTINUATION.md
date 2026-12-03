@@ -1,6 +1,19 @@
 # Continuation notes (start here in a new session)
 
-## START HERE - update 2026-12-03 (overrides the 12-02 table below where they differ)
+## START HERE - 2026-12-03: new repo "Amber AI Assistant" + rename Ember -> Amber
+- This project is now the private repo scnunna/Amber-AI-Assistant (local `C:\Users\scnun\Projects\Amber-AI-Assistant`), cloned from the old `ESP32 Projects\Projects\AMOLED Watch 2.06` folder (do not edit that one). Amber Desk + the server are still in the Life OS repo and move here next.
+- Renamed everywhere: Ember OS/Companion/Gateway/Link -> Amber ..., `EMBER_*` -> `AMBER_*`, `ember_*` files -> `amber_*` (`tools/ember_test.py` became `tools/amber_os_test.py` because `amber_test.py` already existed), `docs/EMBER_LINK.md` -> `docs/AMBER_LINK.md`, `EMBER_OS.md` -> `AMBER_OS.md`, Kotlin packages -> `com.nunna.ambercompanion/ambergateway/ambershared` (source dirs moved with git mv).
+- Versions: firmware 1.5.0, Companion 0.6.0 (versionCode 8), Gateway 0.4.0 (versionCode 4).
+- **NOT flashed / NOT installed yet:** the renamed firmware and the renamed Companion/Gateway builds are only built and unit-tested. The watch still runs the old firmware (advertises `EmberWatchOS`); the phone accepts both `AmberWatchOS` and `EmberWatchOS`.
+- Kept for compatibility (owner's installed apps/watch keep their data):
+  - Android `applicationId` `com.nunna.embercompanion` / `com.nunna.embergateway`; the Gateway permission `com.nunna.embergateway.permission.USE`, content authority `com.nunna.embergateway.files`, and `Contract.COMPANION_PACKAGE/GATEWAY_PACKAGE` (runtime binding checks).
+  - Gateway URI scheme `embergateway://` (Life OS "Send to Gateway" links, Amber Desk); `ambergateway://` is also accepted.
+  - Companion SharedPreferences file `ember`, Keystore alias `ember_companion_data`, Health Connect record ids `ember-steps-<date>`.
+  - Watch Lua registry key `ember_kv`, HTTP header `X-Ember-Key`, BLE UUIDs, wire protocol fields, `Watch-XXXX` hotspot name.
+  - Life OS install page: now `/amber-apps/`, `/ember/` stays as an alias (server side).
+- Side effect: the notification listener class moved package, so after installing Companion 0.6.0 the owner may need to re-enable Notification access for Amber Companion.
+
+## Update 2026-12-03 earlier (overrides the 12-02 table below where they differ)
 - Companion 0.5.0 IS installed on the owner's Pixel 8 (2026-12-01, the owner asked for it over adb; launch + Amber screen checked, no crash).
   Recording, Pause, Play and Send on the phone were not exercised yet.
 - Watch firmware 1.4.0 still NOT flashed (watch not on USB).
@@ -14,9 +27,9 @@
 | Part | Version | Where | Live? |
 |---|---|---|---|
 | Watch firmware | 1.4.0 (tap-to-record voice) | `firmware/` | **NOT flashed yet**: the watch was not on USB on 12-02. Last flashed build is the 11-22 one (1.1 + Translate error display). |
-| Ember Companion (phone) | 0.5.0 | `companion/app` | Published on the install page 12-02. **Owner installs it** (not installed by an agent). |
-| Ember Gateway (phone) | 0.3.0 | `companion/gateway` | Published on the install page 12-02. Install BEFORE Companion. |
-| Install page | - | Life OS server route `/ember/` (served from the `ember-dist` folder next to the server, NOT from the web build) | Restored 12-02 (it was wiped by a web deploy on 11-30). |
+| Amber Companion (phone) | 0.5.0 | `companion/app` | Published on the install page 12-02. **Owner installs it** (not installed by an agent). |
+| Amber Gateway (phone) | 0.3.0 | `companion/gateway` | Published on the install page 12-02. Install BEFORE Companion. |
+| Install page | - | Life OS server route `/amber-apps/` (`/ember/` stays as an alias) (served from the `ember-dist` folder (server-side name, unchanged) next to the server, NOT from the web build) | Restored 12-02 (it was wiped by a web deploy on 11-30). |
 | Amber server | Life OS repo (private) | | Deployed. |
 
 ### Next steps (in order)
@@ -31,7 +44,7 @@
 - Phone not visible to the laptop over USB on 11-22 (charge-only USB mode). For adb: USB mode = File transfer + accept "Allow USB debugging", or wireless debugging.
 
 ### Rules (owner)
-- NEVER ring, call or ping the owner's phone without asking. Tests use `ember.open_watch()` which switches the watch radio OFF by default.
+- NEVER ring, call or ping the owner's phone without asking. Tests use `amber.open_watch()` which switches the watch radio OFF by default.
 - Never install apps on the phone yourself; publish to the install page and tell the owner.
 - This repo is PUBLIC: no hostnames, paths with user names, emails or keys in files or commits.
 - C string literals with `
@@ -53,7 +66,7 @@
   Amber resumes by itself (rec_pause_for_mic).
 - Crashes fixed: mic close by a stopped app (session tickets); mic-tap buffer freed during a send (mutex); task
   watchdog when parking I2S during a paused 44.1 kHz recording (park hold).
-- All device tests take the phone off the link (ember.open_watch radio=False default). Ringer bug fixed on the phone
+- All device tests take the phone off the link (amber.open_watch radio=False default). Ringer bug fixed on the phone
   (orphan looping ringtone; 60 s auto-stop). tools/clean_test_recs.py deletes test recordings (run after test sessions).
 - Amber speaks (v1.5): firmware SPK + jitter buffer + Settings "Amber voice"; phone TTS side built (112 tests).
   New APKs are on the tailnet install page (NOT installed on the phone).
@@ -72,7 +85,7 @@ timeout 20+8 s -> 10+4 s, BLE idle params 120 ms latency 4 (Android accepted; fa
 brightness default, check-in prompt timeout vs "missed".
 
 ## State
-- Firmware 1.2 (Ember Link v1.4, Amber check-ins + voice): flashed. tools/amber_test.py 33/33 on the real watch.
+- Firmware 1.2 (Amber Link v1.4, Amber check-ins + voice): flashed. tools/amber_test.py 33/33 on the real watch.
 - Phone apps: first real-phone run done (Pixel 8, Android 17). Crashes fixed (Keystore IV, recycled Message, Life OS
   shell intent link). Chain watch <-> Companion <-> Gateway <-> Life OS works. Speech model approved in Gateway.
 - Life OS side: separate private repo (Amber server, migrations 0022/0023), deployed.

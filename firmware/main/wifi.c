@@ -47,7 +47,7 @@ static const char PAGE[] =
 "<div class=c id=st>loading...</div>"
 "<div class=c><button onclick=sync()>Set watch clock from this phone</button> <span class=s id=sy></span></div>"
 "<div class=c><b>Recordings</b><div id=fl class=s>loading...</div></div>"
-"<div class=c><b>Ember apps</b><div id=ap class=s>loading...</div>"
+"<div class=c><b>Amber apps</b><div id=ap class=s>loading...</div>"
 "<p class=s>Install a .lua app: <input type=file id=af accept='.lua'> <button onclick=up()>Install</button> <span id=au></span></p></div>"
 "<script>"
 "const K=new URLSearchParams(location.search).get('k')||'';"
@@ -210,7 +210,7 @@ static esp_err_t h_time(httpd_req_t *r)
     return httpd_resp_sendstr(r, "ok");
 }
 
-// ---- Ember apps: list / upload (raw Lua body, max 64 KB) / remove ----
+// ---- Amber apps: list / upload (raw Lua body, max 64 KB) / remove ----
 static esp_err_t h_apps(httpd_req_t *r)
 {
     touch_req();

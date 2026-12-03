@@ -5,10 +5,10 @@ Use a TEST account's device token only.
 Usage: LIFEOS_BASE=https://<host>.ts.net:<port> LIFEOS_TOKEN=lw_... python tools/lifeos_bridge_e2e.py [COMx]"""
 import datetime, json, os, re, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
-import ember
+import amber
 
 BASE, TOKEN = os.environ['LIFEOS_BASE'].rstrip('/'), os.environ['LIFEOS_TOKEN']
-port = sys.argv[1] if len(sys.argv) > 1 else ember.find_port([])
+port = sys.argv[1] if len(sys.argv) > 1 else amber.find_port([])
 res, ci_lines = [], []
 
 
@@ -25,7 +25,7 @@ def api(method, path, body=None):
     except urllib.error.HTTPError as e: return e.code, {}
 
 
-s = ember.open_watch(port)
+s = amber.open_watch(port)
 
 
 def read_for(secs, stop=None):

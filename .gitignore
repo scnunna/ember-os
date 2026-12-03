@@ -6,7 +6,7 @@ vendor_waveshare/
 # build output + downloaded IDF components (restored by idf.py from dependencies.lock)
 firmware/build/
 firmware/managed_components/
-sdkconfig.pre-ember.bak
+sdkconfig.pre-amber.bak
 firmware/sdkconfig.old
 # test logs
 firmware/tools/*_last.log

@@ -1,4 +1,4 @@
-# Use case: "Ember Coach", a private Jarvis-style assistant on the watch (2026-11-14)
+# Use case: "Amber Coach", a private Jarvis-style assistant on the watch (2026-11-14)
 
 **Goal:** talk to the watch in plain language at any time. Every 30 minutes it checks you are doing what your schedule says. Everything runs on the watch and your phone; nothing goes to an outside server unless you approve that specific request.
 
@@ -28,11 +28,11 @@ Why the phone is the brain: the watch chip (ESP32-S3) cannot run speech recognit
 | Mode | How | Battery | Verdict |
 |---|---|---|---|
 | **Hold-to-talk on the watch** (recommended) | Raise wrist, hold a button, speak, release (the Translate app already does this) | Tiny: mic on only while held | **Use this.** Reliable, private, no false triggers |
-| Wake word on the **phone** ("Hey Ember") | Phone listens all the time (sherpa-onnx keyword spotting / openWakeWord, both offline and open-source) | Phone battery; muffled in a pocket | Good add-on at a desk, or with earbuds |
+| Wake word on the **phone** ("Hey Amber") | Phone listens all the time (sherpa-onnx keyword spotting / openWakeWord, both offline and open-source) | Phone battery; muffled in a pocket | Good add-on at a desk, or with earbuds |
 | Wake word on the **watch** | ESP-SR WakeNet. Custom words need Espressif's training process | **Estimate: watch lasts under 1 day.** The mic and codec plus constant processing stop it sleeping (not measured) | Not recommended on this board |
 
 ## 4. Security plan (the "hacking protection")
-**Current state, important:** Ember Link v1 is **unauthenticated and unencrypted**. Anyone nearby with a BLE app could:
+**Current state, important:** Amber Link v1 is **unauthenticated and unencrypted**. Anyone nearby with a BLE app could:
 - connect,
 - send fake notifications,
 - install a Lua app,
@@ -43,7 +43,7 @@ The repo is public, so the protocol is known. **Fix this before adding the assis
 
 | # | Protection | What it stops | Effort |
 |---|---|---|---|
-| S1 | **BLE LE Secure Connections + bonding.** A 6-digit code shown on the watch is typed into the phone once, and all Ember Link data is encrypted. Ember Link characteristics require an encrypted, authenticated link. Only the bonded phone is accepted. | Strangers connecting, eavesdropping, fake commands | small–medium (firmware + app) |
+| S1 | **BLE LE Secure Connections + bonding.** A 6-digit code shown on the watch is typed into the phone once, and all Amber Link data is encrypted. Amber Link characteristics require an encrypted, authenticated link. Only the bonded phone is accepted. | Strangers connecting, eavesdropping, fake commands | small–medium (firmware + app) |
 | S2 | **Chronos service off by default** (old protocol, no auth); a toggle in Settings | The unauthenticated side door | small |
 | S3 | **Confirm-on-watch for risky actions:** installing an app, starting the hotspot or deleting data needs a tap on the watch | A compromised phone app silently changing the watch | small |
 | S4 | **Wi-Fi hotspot:** a new random password every session, sent only over the encrypted link, plus an access token for the web page; auto-off (built) | Someone reusing an old password | small |

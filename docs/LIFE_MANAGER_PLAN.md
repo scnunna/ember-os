@@ -9,10 +9,10 @@ Revision 2 (2026-11-15, owner): the 30-minute / per-block check-ins are replaced
 comes first.
 
 ```
-Watch ──BLE (encrypted, bonded)──> Ember Companion (Pixel, NO internet)
+Watch ──BLE (encrypted, bonded)──> Amber Companion (Pixel, NO internet)
   hold-to-talk audio (ADPCM)          speech-to-text on the phone (sherpa-onnx Whisper)
   check-in answers ("ci")             │ IPC (signature permission)
-  shows Amber's replies              Ember Gateway (Pixel, only app with INTERNET; tailnet host only)
+  shows Amber's replies              Amber Gateway (Pixel, only app with INTERNET; tailnet host only)
                                       │ https over the owner's tailnet
                                    Life OS on the owner's server (https://<host>.<tailnet>.ts.net:<port>)
                                       /api/watch/*  →  Amber worker (Claude CLI on the VPS: Haiku/Sonnet/Opus by task)
@@ -147,7 +147,7 @@ can also carry an Amber summary (for example at 08:00, "Today: 3 blocks, first W
 
 ---
 
-## Part C: Ember Link v1.4 (watch)
+## Part C: Amber Link v1.4 (watch)
 
 ### phone → watch
 | `t` | Fields | Watch does |

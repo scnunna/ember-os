@@ -25,7 +25,7 @@ Rule of thumb: **do each job on the closest device that does it well enough**. C
 
 ## How they connect
 - **Watch ↔ phone:** bonded, encrypted BLE (done, S1). Wi-Fi hotspot only for big files, with a new password and key each time (S4).
-- **Phone ↔ laptop at home:** home Wi-Fi. Only the **Ember Gateway** app talks to the network. The laptop gets *pinned* once (key exchange, e.g. by QR code) and is then auto-allowed; anything else needs your tap.
+- **Phone ↔ laptop at home:** home Wi-Fi. Only the **Amber Gateway** app talks to the network. The laptop gets *pinned* once (key exchange, e.g. by QR code) and is then auto-allowed; anything else needs your tap.
 - **Phone ↔ laptop away from home**, two options:
   1. **Your existing Tailscale tailnet.** It works today. Traffic is encrypted end to end; Tailscale's servers only coordinate keys.
   2. **Headscale on the VPS.** Same, but you run the coordinator. The VPS never sees content, only encrypted packets.
@@ -33,7 +33,7 @@ Rule of thumb: **do each job on the closest device that does it well enough**. C
 - **Laptop GPU sharing:** assistant jobs go in a queue. Short answers interrupt nothing; transcripts run when no render is active, or overnight.
 
 ## Pixel 8: what to expect and how to decide
-- **The bench screen** (Ember Companion → Settings → "What can my phone run?") measures:
+- **The bench screen** (Amber Companion → Settings → "What can my phone run?") measures:
   - speech: whisper-tiny/base real-time factor
   - Gemma 4 E2B: tokens/s on CPU and GPU, and first-token time
   - text-to-speech latency

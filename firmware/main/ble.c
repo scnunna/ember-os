@@ -139,7 +139,7 @@ void ble_send_steps(uint32_t steps)
 }
 void ble_music(uint16_t cmd)
 {
-    if (link_ready()) {                     // Ember Companion connected: use the Ember Link message
+    if (link_ready()) {                     // Amber Companion connected: use the Amber Link message
         const char *c = cmd == MUSIC_NEXT ? "next" : cmd == MUSIC_PREV ? "prev" : cmd == VOLUME_UP ? "vol_up" : cmd == VOLUME_DOWN ? "vol_down" : "toggle";
         link_music(c);
     }
@@ -245,7 +245,7 @@ static int rx_access(uint16_t ch, uint16_t ah, struct ble_gatt_access_ctxt *ctxt
 }
 static int tx_access(uint16_t ch, uint16_t ah, struct ble_gatt_access_ctxt *ctxt, void *arg) { return 0; }
 
-// Ember Link: every write needs an encrypted, authenticated (passkey) link -> ATT error 0x05 makes Android pair.
+// Amber Link: every write needs an encrypted, authenticated (passkey) link -> ATT error 0x05 makes Android pair.
 // Subscriptions are also refused in link.c until the link is secure (NimBLE does not guard CCCD writes itself).
 #define LINK_SVC_DEF {.type = BLE_GATT_SVC_TYPE_PRIMARY, .uuid = &LINK_UUID_SVC.u,                                   \
      .characteristics = (struct ble_gatt_chr_def[]){                                                                 \
@@ -427,7 +427,7 @@ void ble_start(void)
 {
     uint8_t mac[6];
     esp_read_mac(mac, ESP_MAC_BT);
-    snprintf(s_name, sizeof(s_name), "EmberWatchOS");      // owner's choice (was Watch-XXXX); the phone app accepts both
+    snprintf(s_name, sizeof(s_name), "AmberWatchOS");      // owner's choice (was Watch-XXXX); the phone app accepts both
     (void)mac;
     s_enabled = hw_pref_get("ble", 1);
     s_txq = xQueueCreate(16, sizeof(txmsg_t));

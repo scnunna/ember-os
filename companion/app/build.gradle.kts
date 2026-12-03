@@ -6,15 +6,15 @@ plugins {
 }
 
 android {
-    namespace = "com.nunna.embercompanion"
+    namespace = "com.nunna.ambercompanion"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.nunna.embercompanion"
+        applicationId = "com.nunna.embercompanion"  // kept for compatibility (owner's installed apps/watch keep their data)
         minSdk = 31
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.5.0"
+        versionCode = 8
+        versionName = "0.6.0"
         // The bundled sherpa-onnx native libraries are arm64 only (the Pixel 8).
         ndk { abiFilters += "arm64-v8a" }
     }

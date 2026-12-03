@@ -1,4 +1,4 @@
-# Ember OS roadmap: from a working OS to a useful daily watch (researched 2026-11-14)
+# Amber OS roadmap: from a working OS to a useful daily watch (researched 2026-11-14)
 
 ## 1. How people use smartwatches now (late 2026)
 - **Health first.** Counterpoint says watches with on-device AI reached 25% of shipments in Q1 2026, mostly Apple. Health monitoring is the main reason.
@@ -19,7 +19,7 @@
 ## 3. Connecting to the phone (three options)
 1. **Chronos app (already built into the firmware, never tested with a phone).** Fastest way to get time sync, notifications, music control and find-my-phone. It's closed source.
 2. **Gadgetbridge (open source, no cloud).** If the watch speaks the Bangle.js protocol (Nordic UART + JSON), Gadgetbridge treats it like a Bangle.js. You'd get notifications, music and steps with no app work.
-3. **Our own Android companion app, "Ember Companion" (recommended).** Only our own app can do the audio features: meeting transcription, translation and guitar sessions. Built with Kotlin + Compose, Companion Device Manager pairing and a foreground service. Two links:
+3. **Our own Android companion app, "Amber Companion" (recommended).** Only our own app can do the audio features: meeting transcription, translation and guitar sessions. Built with Kotlin + Compose, Companion Device Manager pairing and a foreground service. Two links:
    - **BLE GATT plus an L2CAP stream channel** for audio and data. Measured on ESP32-S3: 46 KB/s stock, about 100 KB/s with 2M PHY and logging off. 16 kHz speech is 32 KB/s raw, 8 KB/s as ADPCM and about 2–4 KB/s as Opus, so it fits comfortably.
    - **Wi-Fi** (the watch's hotspot, or the watch joining the phone's hotspot) for big files such as recordings.
 
@@ -36,7 +36,7 @@
 
 ## 5. New things this unlocks
 - **Presentation clicker / camera shutter / media remote.** The watch acts as a Bluetooth keyboard (BLE HID) for a laptop or phone. A wrist flick means next slide.
-- **"Hey Ember" offline voice commands** for things like "start recording", "metronome one twenty" or "timer five minutes" (ESP-SR, English).
+- **"Hey Amber" offline voice commands** for things like "start recording", "metronome one twenty" or "timer five minutes" (ESP-SR, English).
 - **Phone-left-behind alert** when the BLE link drops: the watch buzzes.
 - **2FA codes on the watch** (TOTP, fully offline).
 - **Watch-to-watch walkie-talkie or messages** over ESP-NOW, with no phone or Wi-Fi.
@@ -57,14 +57,14 @@
   - Pixel 8 support for ML Kit GenAI is not confirmed in official docs.
 - **Firmware:**
   - Haptics driver, raise-to-wake.
-  - Our own BLE "Ember Link" service (2M PHY, longer packets, L2CAP stream).
+  - Our own BLE "Amber Link" service (2M PHY, longer packets, L2CAP stream).
   - Opus or ADPCM encoder.
   - Optional ESP-SR wake word.
   - BLE central role for the heart-rate strap.
   - Measure the battery first (still pending).
 
 ## Status 2026-11-14: P0–P4 built
-Watch firmware (Ember OS 1.1) is verified on the device. The companion app (`companion/`) builds and passes its JVM tests, but **has not run on a real phone yet**. See EMBER_OS.md "New in 1.1" and companion/README.md.
+Watch firmware (Amber OS 1.1) is verified on the device. The companion app (`companion/`) builds and passes its JVM tests, but **has not run on a real phone yet**. See AMBER_OS.md "New in 1.1" and companion/README.md.
 
 ## 7. Phases (smallest useful step first)
 | Phase | Delivers | Size |
@@ -74,7 +74,7 @@ Watch firmware (Ember OS 1.1) is verified on the device. The companion app (`com
 | P2 | Meeting notes: record → transfer → offline transcript → summary and action items → watch | medium |
 | P3 | Travel translation: push-to-talk conversation mode, offline language packs | medium |
 | P4 | Guitar suite: haptic metronome, speed and chord trainers, practice log, GuitarNoodle link | small–medium |
-| P5 | Extras: BLE clicker, "Hey Ember", heart-rate strap, ESP-NOW, TOTP | pick and choose |
+| P5 | Extras: BLE clicker, "Hey Amber", heart-rate strap, ESP-NOW, TOTP | pick and choose |
 
 Sources:
 - [Counterpoint Q1 2026](https://counterpointresearch.com/en/insights/apple-dominates-as-edge-ai-hits-25-percent-smartwatch-shipments-in-q1-2026)

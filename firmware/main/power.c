@@ -1,4 +1,4 @@
-// Ember OS power manager.
+// Amber OS power manager.
 //
 //   ACTIVE  screen on.  CPU 80..160 MHz (max held only while the screen is on), light sleep forbidden.
 //   DOZE    screen off. Panel in SLEEP-IN, LVGL idle (no tick timer, refresh timer paused), button + touch are

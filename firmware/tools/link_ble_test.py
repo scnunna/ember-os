@@ -1,11 +1,11 @@
-"""End-to-end Ember Link test over REAL Bluetooth: this PC plays the phone (Ember Companion) and the USB cable is used
+"""End-to-end Amber Link test over REAL Bluetooth: this PC plays the phone (Amber Companion) and the USB cable is used
 to look at / poke the watch screen. Needs: laptop Bluetooth on, watch on USB, `pip install bleak pyserial`.
 
   python tools/link_ble_test.py            -> PASS/FAIL lines + summary
 """
 import asyncio, json, os, re, sys, time, base64, math, datetime
 sys.path.insert(0, os.path.dirname(__file__))
-import ember, ember_adpcm
+import amber, amber_adpcm
 from bleak import BleakScanner, BleakClient
 
 BASE = "-6d62-4f53-8a1e-656d6265720a"
@@ -54,7 +54,7 @@ class Phone:
 
 
 def usb(s, line, prefix='CMD', timeout=6):
-    return ember.ask(s, line, prefix, timeout, sink=[])
+    return amber.ask(s, line, prefix, timeout, sink=[])
 
 
 def labels(s):
@@ -127,9 +127,9 @@ async def attack_unpaired(dev, what):
 
 
 async def main():
-    s = ember.open_watch(ember.find_port([]), radio=True)   # this test needs the Bluetooth link (laptop radio)
-    dev = await BleakScanner.find_device_by_filter(lambda d, ad: (d.name or '').startswith(('EmberWatchOS', 'Watch-')), timeout=15)
-    check(dev is not None, 'watch found by Bluetooth scan (name EmberWatchOS)', dev.name if dev else 'not found')
+    s = amber.open_watch(amber.find_port([]), radio=True)   # this test needs the Bluetooth link (laptop radio)
+    dev = await BleakScanner.find_device_by_filter(lambda d, ad: (d.name or '').startswith(('AmberWatchOS', 'EmberWatchOS', 'Watch-')), timeout=15)
+    check(dev is not None, 'watch found by Bluetooth scan (name AmberWatchOS)', dev.name if dev else 'not found')
     if not dev: return
     usb(s, 'face', 'CMD face', 5)
 
@@ -165,7 +165,7 @@ async def main():
         check(c.is_connected, 'connected over BLE', f'MTU {c.mtu_size}')
         uuids = [x.uuid for x in c.services]
         check(SVC in uuids and all(c.services.get_characteristic(u) for u in (CMD, EVT, AUD)),
-              'Ember Link service + CMD/EVT/AUDIO have exactly the UUIDs in the spec', uuids)
+              'Amber Link service + CMD/EVT/AUDIO have exactly the UUIDs in the spec', uuids)
         await c.start_notify(EVT, ph.on_evt)
         await c.start_notify(AUD, ph.on_audio)
         hello = await ph.wait('hello', 5)
@@ -213,7 +213,7 @@ async def main():
         check(any(f.get('marks') for f in files), 'bookmarks travel with the recording list', [f for f in files if f.get('marks')][:1])
 
         # meeting summary -> Notes app
-        await ph.send({'t': 'note', 'id': 'M_TEST_link.wav', 'title': 'Link test meeting', 'summary': 'We tested Ember Link end to end.',
+        await ph.send({'t': 'note', 'id': 'M_TEST_link.wav', 'title': 'Link test meeting', 'summary': 'We tested Amber Link end to end.',
                        'actions': ['Buy a microSD card', 'Measure the battery']})
         await asyncio.sleep(1.0)
         usb(s, 'launch 9', 'CMD launch')
@@ -255,7 +255,7 @@ async def main():
         check(n >= 60 and all(len(a) == 133 for a in ph.audio), 'audio blocks stream while recording (1.5 s ~ 90 blocks of 133 B)', f'{n} blocks')
         check(n and gaps <= max(2, n // 20), 'audio sequence numbers mostly continuous (lost blocks <= 5%)', f'{gaps} gaps')
         if n:
-            pcm = sum((ember_adpcm.decode_block(a) for a in ph.audio), [])
+            pcm = sum((amber_adpcm.decode_block(a) for a in ph.audio), [])
             rms = math.sqrt(sum(x * x for x in pcm) / len(pcm))
             check(10 < rms < 20000, 'decoded audio is real microphone sound (not silence, not clipping)', f'rms {rms:.0f}')
         # Amber tap state machine: Record -> Pause (frames stop, same utterance) -> Resume -> Send; no second "ptt on", one "ptt off"
@@ -316,7 +316,7 @@ async def main():
     async with BleakClient(dev, timeout=20, winrt=dict(use_cached_services=False)) as c2:
         ph2 = Phone(c2)
         await c2.start_notify(EVT, ph2.on_evt)
-        await ph2.send({'t': 'hello_req'})          # what Ember Companion does once it is listening (v1.2)
+        await ph2.send({'t': 'hello_req'})          # what Amber Companion does once it is listening (v1.2)
         check(await ph2.wait('hello', 6) is not None, 'reconnect works (encrypted again from the stored bond, no new pairing)')
 
     # ---- 4. this laptop forgets the watch -> it is a stranger again: no data, and re-pairing is refused

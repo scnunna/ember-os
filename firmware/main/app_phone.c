@@ -93,7 +93,7 @@ static void panel_close_cb(lv_event_t *e) { if (s_panel) { lv_obj_delete(s_panel
 static void add_cb(lv_event_t *e)
 {
     ble_pair_open();
-    ui_msg("Adding a device for 2 minutes:\non it, pick EmberWatchOS\nand type the code shown here");
+    ui_msg("Adding a device for 2 minutes:\non it, pick AmberWatchOS\nand type the code shown here");
     panel_close_cb(e);
 }
 static void use_cb(lv_event_t *e)
@@ -166,7 +166,7 @@ static void panel_build(void)
     lv_obj_align(t, LV_ALIGN_TOP_RIGHT, -24, 22);
     int n = devices_count(), cur = devices_current();
     if (!n) {
-        lv_obj_t *l = ui_label(s_panel, &lv_font_montserrat_20, C_DIM, "No devices yet.\nHold \"Add device\" below,\nthen pick EmberWatchOS on your phone.");
+        lv_obj_t *l = ui_label(s_panel, &lv_font_montserrat_20, C_DIM, "No devices yet.\nHold \"Add device\" below,\nthen pick AmberWatchOS on your phone.");
         lv_obj_set_pos(l, 24, 90);
     }
     for (int i = 0; i < n; i++) {

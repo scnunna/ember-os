@@ -31,7 +31,7 @@ CONFIG_BT_NIMBLE_ROLE_OBSERVER=n
 CONFIG_BT_NIMBLE_NVS_PERSIST=y
 CONFIG_PM_ENABLE=y
 CONFIG_FREERTOS_USE_TICKLESS_IDLE=y
-# ---- Ember OS power ----
+# ---- Amber OS power ----
 CONFIG_PM_SLP_IRAM_OPT=y
 CONFIG_PM_RTOS_IDLE_OPT=y
 CONFIG_PM_SLP_DISABLE_GPIO=y
@@ -52,7 +52,7 @@ CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=8
 CONFIG_ESP_WIFI_STATIC_TX_BUFFER_NUM=6
 CONFIG_ESP_WIFI_AMPDU_TX_ENABLED=n
 CONFIG_ESP_WIFI_AMPDU_RX_ENABLED=n
-# Security (Ember Link v1.2): Secure Connections only, bonds persisted, one phone
+# Security (Amber Link v1.2): Secure Connections only, bonds persisted, one phone
 CONFIG_BT_NIMBLE_SM_SC=y
 # CONFIG_BT_NIMBLE_SM_LEGACY is not set
 # (2 slots: IDF 5.5 ble_store_nvs.c does not compile with 1; the firmware still keeps ONE phone)

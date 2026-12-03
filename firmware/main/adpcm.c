@@ -1,5 +1,5 @@
-// IMA-ADPCM block encoder for the Ember Link AUDIO stream (docs/EMBER_LINK.md). Must stay bit-identical to the
-// reference in tools/ember_adpcm.py (checked on-device by the "adpcmtest" shell command against docs/link_vectors.json).
+// IMA-ADPCM block encoder for the Amber Link AUDIO stream (docs/AMBER_LINK.md). Must stay bit-identical to the
+// reference in tools/amber_adpcm.py (checked on-device by the "adpcmtest" shell command against docs/link_vectors.json).
 #include <stdint.h>
 #include <string.h>
 #include "adpcm.h"
@@ -72,7 +72,7 @@ int ima_wav_encode_block(const int16_t *s, int nsamp, int *index, uint8_t *out)
 }
 
 // Decodes one AUDIO-format block (133 bytes) into 256 samples (inverse of adpcm_encode_block). Used for the voice the
-// phone streams to the watch speaker (Ember Link v1.5).
+// phone streams to the watch speaker (Amber Link v1.5).
 void adpcm_decode_block(const uint8_t *in, int16_t *out)
 {
     int pred = (int16_t)(in[1] | (in[2] << 8)), idx = clampi(in[3], 0, 88);

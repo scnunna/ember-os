@@ -2,8 +2,8 @@
 Touch, wrist motion, check-ins, Amber replies and phone notifications never do. Usage: python tools/wake_test.py [COMx]"""
 import atexit, datetime, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(__file__))
-import ember
-s = ember.open_watch(sys.argv[1] if len(sys.argv) > 1 else ember.find_port([]))
+import amber
+s = amber.open_watch(sys.argv[1] if len(sys.argv) > 1 else amber.find_port([]))
 res = []
 def check(ok, what, extra=''):
     res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ') + what + (f'   [{extra}]' if extra != '' else ''), flush=True)

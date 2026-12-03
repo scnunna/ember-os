@@ -13,7 +13,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "EmberCompanion"
+rootProject.name = "AmberCompanion"
 include(":app")
 include(":shared")
 include(":gateway")

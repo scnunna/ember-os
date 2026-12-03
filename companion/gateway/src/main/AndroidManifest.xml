@@ -33,8 +33,10 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="embergateway" android:host="lifeos-link" />
-                <data android:scheme="embergateway" android:host="amber-talk" />
+                <data android:scheme="ambergateway" android:host="lifeos-link" />
+                <data android:scheme="embergateway" android:host="lifeos-link" />  <!-- legacy scheme, kept for compatibility -->
+                <data android:scheme="ambergateway" android:host="amber-talk" />
+                <data android:scheme="embergateway" android:host="amber-talk" />  <!-- legacy scheme, kept for compatibility -->
             </intent-filter>
         </activity>
 

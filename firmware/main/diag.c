@@ -215,7 +215,7 @@ void diag_start(void)
     esp_reset_reason_t rr = esp_reset_reason();
     char prev[72] = "-";
     if (s_crumb_magic == 0xD1A6C0DE && rr != ESP_RST_POWERON) snprintf(prev, sizeof(prev), "%s", s_crumb);
-    diag_event("BOOT fw=" EMBER_VERSION " reset=%s(%d) wake=%d last_before_reset=[%s]", reset_name(rr), (int)rr, power_wake_cause(), prev);
+    diag_event("BOOT fw=" AMBER_VERSION " reset=%s(%d) wake=%d last_before_reset=[%s]", reset_name(rr), (int)rr, power_wake_cause(), prev);
     if (s_bt_magic == 0xBAC7DEAD && s_bt_n <= 16) {
         char bt[16 * 11 + 1]; int o = 0;
         for (uint32_t i = 0; i < s_bt_n; i++) o += snprintf(bt + o, sizeof(bt) - o, "0x%08lx ", (unsigned long)s_bt[i]);

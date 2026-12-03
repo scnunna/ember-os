@@ -122,7 +122,7 @@
 /*
 @@ LUA_32BITS enables Lua with 32-bit integers and 32-bit floats.
 */
-#define LUA_32BITS	1  /* Ember OS: int32 + single float (S3 FPU) */
+#define LUA_32BITS	1  /* Amber OS: int32 + single float (S3 FPU) */
 
 
 /*

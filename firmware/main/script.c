@@ -1,4 +1,4 @@
-// Ember OS scripted apps: Lua 5.4 programs in /flash/apps/<name>.lua, pushed over USB (tools/ember.py) or the
+// Amber OS scripted apps: Lua 5.4 programs in /flash/apps/<name>.lua, pushed over USB (tools/amber.py) or the
 // watch's own Wi-Fi hotspot. No reflashing needed.
 //
 // Power rules the OS enforces (apps cannot opt out):
@@ -26,7 +26,7 @@
 #include "app.h"
 #include "hw.h"
 
-static const char *TAG = "ember";
+static const char *TAG = "amber";
 #define APP_DIR   "/flash/apps"
 #define MAX_APPS  24
 #define MAX_OBJS  64
@@ -189,7 +189,7 @@ static void stop_timers(void)
 static void show_error(const char *msg)
 {
     ESP_LOGE(TAG, "%s: %s", script_name(s_cur), msg);
-    printf("EMBER ERROR %s: %s\n", script_name(s_cur), msg);
+    printf("AMBER ERROR %s: %s\n", script_name(s_cur), msg);
     stop_timers();
     if (!s_scr) return;
     if (!s_err) {
@@ -470,7 +470,7 @@ static int w_save(lua_State *l)
 static int w_print(lua_State *l)
 {
     int n = lua_gettop(l);
-    printf("EMBER %s:", script_name(s_cur));
+    printf("AMBER %s:", script_name(s_cur));
     for (int i = 1; i <= n; i++) printf(" %s", luaL_tolstring(l, i, NULL)), lua_pop(l, 1);
     printf("\n");
     return 0;
@@ -508,7 +508,7 @@ void script_start(int i, lv_obj_t *scr)
     if (!call(0) && s_err) return;
     if (!call_global("start") && s_err) return;
     if (!lv_obj_get_child_count(scr)) ui_title(scr, script_name(i));
-    printf("EMBER started %s (lua heap %u B)\n", script_name(i), (unsigned)s_heap);
+    printf("AMBER started %s (lua heap %u B)\n", script_name(i), (unsigned)s_heap);
 }
 
 void script_stop(void)
@@ -568,7 +568,7 @@ bool script_remove(const char *name)
     bsp_display_lock(0);
     if (s_cur >= 0 && !strcmp(script_name(s_cur), name)) launcher_face();
     bool ok = remove(p) == 0;
-    if (!ok) printf("EMBER remove %s failed: errno %d (%s)\n", p, errno, strerror(errno));   // diagnose the rare stress flake
+    if (!ok) printf("AMBER remove %s failed: errno %d (%s)\n", p, errno, strerror(errno));   // diagnose the rare stress flake
     snprintf(p, sizeof(p), APP_DIR "/%s.kv", name);
     remove(p);
     script_rescan();

@@ -18,7 +18,7 @@ static bool s_on = true, s_dim = false;
 static uint32_t s_last_act;
 static lv_timer_t *s_idle_tmr;
 
-// Built-in apps are 0..APP_COUNT-1, Ember scripted apps follow.
+// Built-in apps are 0..APP_COUNT-1, Amber scripted apps follow.
 static int total_apps(void) { return APP_COUNT + script_count(); }
 static void app_stop_idx(int i) { if (i >= APP_COUNT) script_stop(); else if (i >= 0 && APPS[i].stop) APPS[i].stop(); }
 

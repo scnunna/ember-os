@@ -1,4 +1,4 @@
-// Guitar practice log shared by Metronome, Tuner and Practice apps; synced to the phone over Ember Link.
+// Guitar practice log shared by Metronome, Tuner and Practice apps; synced to the phone over Amber Link.
 #include <stdio.h>
 #include <string.h>
 #include <time.h>

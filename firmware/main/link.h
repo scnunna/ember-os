@@ -1,5 +1,5 @@
 #pragma once
-// Ember Link v1: the watch side of docs/EMBER_LINK.md (BLE service eb3f0001-..., JSON messages, ADPCM audio).
+// Amber Link v1: the watch side of docs/AMBER_LINK.md (BLE service eb3f0001-..., JSON messages, ADPCM audio).
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
@@ -18,7 +18,7 @@ void link_on_disconnect(void);
 void link_on_subscribe(uint16_t attr, bool notify);
 void link_on_secure(bool secure);      // link encrypted + authenticated + bonded
 void link_start(void);
-bool link_ready(void);                  // the Ember Companion app is connected and listening
+bool link_ready(void);                  // the Amber Companion app is connected and listening
 
 // ---- notifications from the phone ----
 #define LINK_NOTIF_MAX 8

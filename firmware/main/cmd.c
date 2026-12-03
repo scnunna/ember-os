@@ -328,7 +328,7 @@ void usj_end_packet(void)
     usb_serial_jtag_ll_txfifo_flush();
 }
 
-// Ember app management:  app put NAME | app hex HEX... | app end | app ls | app rm NAME | app run NAME
+// Amber app management:  app put NAME | app hex HEX... | app end | app ls | app rm NAME | app run NAME
 static int hexv(char c) { return c >= '0' && c <= '9' ? c - '0' : ((c | 32) >= 'a' && (c | 32) <= 'f') ? (c | 32) - 'a' + 10 : -1; }
 static void cmd_app(const char *a)
 {

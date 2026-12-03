@@ -1,11 +1,11 @@
 # AMOLED Watch 2.06 — Status
 
-> ## 2026-11-14: board #2 runs **Ember OS 1.0** (see `EMBER_OS.md`, research in `OS_RESEARCH.md`)
+> ## 2026-11-14: board #2 runs **Amber OS 1.0** (see `AMBER_OS.md`, research in `OS_RESEARCH.md`)
 > Board #2: shows up as **COM3** (scripts now find the port themselves). It has a **battery fitted** (100 %, 4.17 V on arrival).
 > Factory flash (ESP-Brookesia + AI chat, 2026-10-15 build) backed up and **verified against the chip**: `Backup_Factory_Board2_2026-11-13/` (SHA-256 in `SHA256.txt`).
 > Restore: `python -m esptool --chip esp32s3 -p COM3 write_flash 0 Backup_Factory_Board2_2026-11-13/full_flash_32MB_factory_board2.bin`
 >
-> Verified on the device: OS tests 15/15 (`python tools\ember_test.py`), layout 0 problems, touch 11/11, 150-step navigation stress with no leaks, deep sleep + timer wake, boot in 1.1 s.
+> Verified on the device: OS tests 15/15 (`python tools\amber_os_test.py`), layout 0 problems, touch 11/11, 150-step navigation stress with no leaks, deep sleep + timer wake, boot in 1.1 s.
 > **Not verified yet (needs you):** light sleep on battery (only happens with USB unplugged), wrist-motion wake from deep sleep, real battery life (read `/flash/power.csv`), and how the panel looks after waking.
 
 ## Board #1 history (2026-10-03)

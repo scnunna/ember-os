@@ -32,7 +32,7 @@ static void refresh(lv_timer_t *t)
     uint64_t tot, fre; hw_storage_info(&tot, &fre);
     char s[300];
     snprintf(s, sizeof(s),
-             "Battery: %s     USB: %s\nStorage: %s, %llu MB free\nMotion sensor: %s     Steps: %lu\nAmber OS " EMBER_VERSION "  (" __DATE__ ")",
+             "Battery: %s     USB: %s\nStorage: %s, %llu MB free\nMotion sensor: %s     Steps: %lu\nAmber OS " AMBER_VERSION "  (" __DATE__ ")",
              b.present ? (b.charging ? "charging" : "on battery") : "none connected",
              b.vbus ? "yes" : "no",
              hw_storage_is_sd() ? "SD card" : "internal flash",
