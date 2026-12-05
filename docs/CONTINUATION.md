@@ -120,3 +120,8 @@ brightness default, check-in prompt timeout vs "missed".
 - Battery: diag sleep% parse fixed (was always 0). Screen off + battery rules: 87% light sleep. Every SNAP now logs `block=` (usb / recording / wifi / setting_off / ok). Next: one real unplugged wear to read block= and sleep% with the phone linked.
 - Crash capture verified: `CRASHINFO core reason bt=...` -> `xtensa-esp32s3-elf-addr2line -pfiaC -e build/*.elf <addrs>`.
 - Translate on the phone: still needs the Gemma model (TR-06) and a USB/adb look at the phone; not verified yet.
+
+## 2026-12-05 Companion 0.6.1 (versionCode 9): Amber screen upgrade (built, NOT installed, NOT published)
+- RECORD label contrast fixed: app theme now uses AmberPalette (ui/Contrast.kt), every text/background pair >= 4.5:1 (checked by AmberUiLogicTest, light + dark). Old dark-purple-on-orange was 2.1:1-class failure.
+- Amber screen: chronological thread (oldest first) with time stamps and status Sending / Waiting for Amber / Answered / Failed (link/AmberThread.kt, derived from existing AmberFlow state; no new network calls, Contract untouched). Buttons use min heights (no clipping at 200% font scale), page scrolls, timer is a live region, cards have merged content descriptions.
+- Tests: 129 passed (124 + 5 new). APK: companion/app/build/outputs/apk/debug/app-debug.apk. Not checked on a device.

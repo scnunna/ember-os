@@ -26,8 +26,22 @@ class MainActivity : ComponentActivity() {
         AppGraph.init(this)
         LinkService.start(this)
         setContent {
-            val amber = Color(0xFFE4572E)
-            val scheme = if (isSystemInDarkTheme()) darkColorScheme(primary = amber) else lightColorScheme(primary = amber)
+            fun c(v: Int) = Color(v)
+            val scheme = if (isSystemInDarkTheme()) darkColorScheme(
+                primary = c(AmberPalette.DARK_PRIMARY), onPrimary = c(AmberPalette.DARK_ON_PRIMARY),
+                background = c(AmberPalette.DARK_SURFACE), onBackground = c(AmberPalette.DARK_ON_SURFACE),
+                surface = c(AmberPalette.DARK_SURFACE), onSurface = c(AmberPalette.DARK_ON_SURFACE),
+                secondaryContainer = c(AmberPalette.DARK_SECONDARY_CONTAINER), onSecondaryContainer = c(AmberPalette.DARK_ON_SECONDARY_CONTAINER),
+                surfaceVariant = c(AmberPalette.DARK_SURFACE_VARIANT), onSurfaceVariant = c(AmberPalette.DARK_ON_SURFACE_VARIANT),
+                errorContainer = c(AmberPalette.DARK_ERROR_CONTAINER), onErrorContainer = c(AmberPalette.DARK_ON_ERROR_CONTAINER),
+            ) else lightColorScheme(
+                primary = c(AmberPalette.LIGHT_PRIMARY), onPrimary = c(AmberPalette.LIGHT_ON_PRIMARY),
+                background = c(AmberPalette.LIGHT_SURFACE), onBackground = c(AmberPalette.LIGHT_ON_SURFACE),
+                surface = c(AmberPalette.LIGHT_SURFACE), onSurface = c(AmberPalette.LIGHT_ON_SURFACE),
+                secondaryContainer = c(AmberPalette.LIGHT_SECONDARY_CONTAINER), onSecondaryContainer = c(AmberPalette.LIGHT_ON_SECONDARY_CONTAINER),
+                surfaceVariant = c(AmberPalette.LIGHT_SURFACE_VARIANT), onSurfaceVariant = c(AmberPalette.LIGHT_ON_SURFACE_VARIANT),
+                errorContainer = c(AmberPalette.LIGHT_ERROR_CONTAINER), onErrorContainer = c(AmberPalette.LIGHT_ON_ERROR_CONTAINER),
+            )
             MaterialTheme(colorScheme = scheme) {
                 Surface(Modifier.fillMaxSize()) {
                     var screen by rememberSaveable { mutableStateOf(Screen.HOME.name) }
