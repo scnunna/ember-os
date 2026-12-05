@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amber Guide</title>
+<link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+<header><span class="dot"></span><h1>Amber Guide</h1><span class="mode">Guide mode: you click</span></header>
+
+<section id="signin" hidden>
+  <p>Open Life OS and sign in, then come back.</p>
+  <button id="open-lifeos">Open Life OS</button>
+  <button id="recheck" class="ghost">I signed in</button>
+</section>
+
+<section id="ask">
+  <label for="q">What are you stuck on?</label>
+  <textarea id="q" rows="3" maxlength="2000" placeholder="e.g. Where do I save this?"></textarea>
+  <div class="row">
+    <button id="send">Ask Amber</button>
+    <button id="look" class="ghost">Look at this tab</button>
+  </div>
+</section>
+
+<div id="status" role="status" aria-live="polite"></div>
+
+<section id="answer" hidden>
+  <p id="say"></p>
+  <ol id="steps"></ol>
+  <p id="done" hidden>That looks like everything.</p>
+</section>
+
+<script src="lib/safety.js"></script>
+<script src="lib/approval.js"></script>
+<script src="sidepanel.js"></script>
+</body>
+</html>

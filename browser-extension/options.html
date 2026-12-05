@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Amber Guide options</title>
+<style>
+:root{--bg:#fffaf0;--fg:#1d1a14;--line:#e8dcc2;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#17140e;--fg:#f4ecd8;--line:#3a3321}}
+body{margin:0;padding:24px 16px;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif;max-width:560px}
+input{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit}
+button{margin-top:10px;padding:7px 14px;border-radius:8px;border:1px solid #ffb300;background:#ffb300;color:#1b1200;font-weight:600;cursor:pointer}
+small{display:block;margin-top:6px;opacity:.75}
+</style></head>
+<body>
+<h1>Amber Guide</h1>
+<label for="base">Life OS server address</label>
+<input id="base" type="url" placeholder="https://ubuntu-vps-godsmustb.tail7451cd.ts.net:8410">
+<small>Tailnet only. Amber reads your Life OS sign-in from this address only.</small>
+<button id="save">Save</button> <button id="reset">Reset to default</button>
+<p id="msg" role="status"></p>
+<script src="options.js"></script>
+</body></html>

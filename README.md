@@ -4,6 +4,7 @@ Amber is the owner's personal assistant, reachable from the watch OS, the phone 
 
 - `firmware/`: **Amber OS**, the watch OS (ESP-IDF, C, Lua apps), AmberWatchOS over BLE.
 - `companion/`: the Android apps **Amber Companion** (`app`), **Amber Gateway** (`gateway`) and `shared`.
+- `browser-extension/`: **Amber Guide**, a Chrome/Edge side-panel extension that explains the current tab and highlights where to click (guide mode: she points, you click; every action needs your approval). See its README.
 - `docs/`, `tools/`: protocol (`docs/AMBER_LINK.md`), continuation notes, test scripts.
 
 Amber Desk and the Amber server still live in the Life OS repo for now and move here next.

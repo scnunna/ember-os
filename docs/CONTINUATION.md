@@ -125,3 +125,9 @@ brightness default, check-in prompt timeout vs "missed".
 - RECORD label contrast fixed: app theme now uses AmberPalette (ui/Contrast.kt), every text/background pair >= 4.5:1 (checked by AmberUiLogicTest, light + dark). Old dark-purple-on-orange was 2.1:1-class failure.
 - Amber screen: chronological thread (oldest first) with time stamps and status Sending / Waiting for Amber / Answered / Failed (link/AmberThread.kt, derived from existing AmberFlow state; no new network calls, Contract untouched). Buttons use min heights (no clipping at 200% font scale), page scrolls, timer is a live region, cards have merged content descriptions.
 - Tests: 129 passed (124 + 5 new). APK: companion/app/build/outputs/apk/debug/app-debug.apk. Not checked on a device.
+
+## 2026-12-05 Amber Guide browser extension v0.1.0 (`browser-extension/`)
+- Chrome/Edge MV3 side-panel extension. Ask a question, Amber reads the current tab (outline + screenshot) via `POST {base}/api/amber/guide` (Life OS server, Supabase bearer token picked up by `content/lifeos-auth.js` from the Life OS tab), explains, highlights ("Show me") and optionally acts ("Do it for me") only after per-step approval; destructive = two approvals; refuses password/card fields, payment/banking/crypto URLs and CAPTCHAs.
+- Load: chrome://extensions -> Developer mode -> Load unpacked -> `browser-extension/`. Options page sets the server address (default tailnet :8410).
+- Tests: `npm test` (17 unit) and `npm run e2e` (Playwright, 13 checks, headless Chromium with the extension) inside `browser-extension/`.
+- Not done: voice (no `/api/transcribe` for extensions yet), real-server round trip (tested against a mock only), Edge store packaging, icons are placeholders.
