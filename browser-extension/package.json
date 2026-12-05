@@ -1,2 +1,2 @@
-{ "name": "amber-guide", "version": "0.1.0", "private": true,
-  "scripts": { "test": "node --test tests/outline.test.js tests/safety.test.js tests/approval.test.js", "e2e": "node tests/e2e.js" } }
+{ "name": "amber-guide", "version": "0.2.0", "private": true,
+  "scripts": { "test": "node --test tests/outline.test.js tests/safety.test.js tests/approval.test.js tests/recorder.test.js", "e2e": "node tests/e2e.js" } }

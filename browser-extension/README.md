@@ -24,8 +24,8 @@ Open the side panel on any tab, ask Amber what you are stuck on. She looks at th
 `captureVisibleTab`, `scripting.executeScript` and the outline need access to whichever tab you are stuck on, and you cannot know which site in advance. `activeTab` alone would not cover tabs you did not click the icon on. Nothing is sent anywhere except to your Life OS server, and only when you press Ask / Look.
 
 ## Tests
-- `npm test` (node:test, no installs): 17 unit tests for outline, safety, approval.
-- `npm run e2e`: Playwright (borrowed from `LifeOS-Agency/lifeos/node_modules`, override with `PLAYWRIGHT_DIR`) launches headless Chromium with the extension, a local mock Life OS server and a test page. 13 checks: token pickup, highlight, one-approval Save, two-approval Delete, password refusal, reset on tab change. Closes browser and server when done.
+- `npm test` (node:test, no installs): 23 unit tests for outline, safety, approval, recorder.
+- `npm run e2e`: Playwright (borrowed from `LifeOS-Agency/lifeos/node_modules`, override with `PLAYWRIGHT_DIR`) launches headless Chromium with the extension, a local mock Life OS server and a test page. 18 checks (incl. voice with a fake mic and mock /api/transcribe): token pickup, highlight, one-approval Save, two-approval Delete, password refusal, reset on tab change. Closes browser and server when done.
 
-## Next (not in v0.1)
-Voice: a Record/Stop button with MediaRecorder. `{base}/api/transcribe` is not available to extensions yet, so it is skipped.
+## Voice (v0.2.0)
+Big tap buttons, no hold-to-speak: **Record** -> **Pause/Resume** -> **Send** or **Discard** (Play back while paused). Max 5 minutes (auto-pauses). Clips under 0.6 s, or an empty transcript, give "I didn't catch that" and the guide is not called. Send POSTs the raw audio (Content-Type = recorder MIME, audio/webm;codecs=opus preferred) to `{base}/api/transcribe` with the stored bearer token; the JSON `text` fills the question box, shows as "Heard: ..." and is sent at once with the tab screenshot + outline. If `getUserMedia` fails with NotAllowedError, `permission.html` opens once in a tab to store the mic grant; allow it, return to the panel, press Record again (no loop).

@@ -14,6 +14,7 @@ const LIFEOS_PAGE = `<!doctype html><title>Life OS</title><body>Life OS
 <script>localStorage.setItem('sb-abcdef-auth-token', JSON.stringify({access_token:'test-token-123', expires_at: Math.floor(Date.now()/1000)+3600}));</script>`;
 
 const requests = [];
+const tr = [];
 const server = http.createServer((req, res) => {
   if (req.url === '/test.html') { res.setHeader('content-type', 'text/html'); return res.end(TEST_PAGE); }
   if (req.url === '/lifeos.html') { res.setHeader('content-type', 'text/html'); return res.end(LIFEOS_PAGE); }
@@ -30,6 +31,12 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  if (req.url === '/api/transcribe' && req.method === 'POST') {
+    const chunks = []; req.on('data', (c) => chunks.push(c)); req.on('end', () => {
+      tr.push({ auth: req.headers.authorization, type: req.headers['content-type'], bytes: Buffer.concat(chunks).length });
+      res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ text: 'where do I save this', language: 'en', seconds: 1.5 }));
+    }); return;
+  }
   res.statusCode = 404; res.end('no');
 });
 
@@ -43,7 +50,7 @@ function ok(cond, name) { assert.ok(cond, name); passed++; console.log('  ok -',
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'amber-e2e-'));
   const ctx = await chromium.launchPersistentContext(profile, {
     channel: 'chromium', headless: true,
-    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
+    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
   });
   try {
     let sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker', { timeout: 20000 });
@@ -101,6 +108,27 @@ function ok(cond, name) { assert.ok(cond, name); passed++; console.log('  ok -',
     await panel.waitForSelector('[data-testid=confirm1]', { state: 'detached', timeout: 5000 });
     ok(true, 'switching tab resets the pending approval');
     ok((await page.evaluate(() => window.deleted)) === 1, 'no extra delete after reset');
+
+    // ---- voice: Record -> Pause -> Resume -> Send -> transcript -> guide answer ----
+    await panel.fill('#q', '');
+    await panel.evaluate(async () => { document.getElementById('rec').click(); while (document.getElementById('rec-controls').hidden) await new Promise((r) => setTimeout(r, 20)); document.getElementById('rec-send').click(); });
+    await panel.waitForFunction(() => /didn't catch that/.test(document.getElementById('status').textContent), null, { timeout: 8000 }).catch(async (e) => { console.log('STATUS:', await panel.textContent('#status')); throw e; });
+    ok(tr.length === 0, 'short clip rejected with I did not catch that, transcribe not called');
+    const before = requests.length;
+    await panel.click('#rec');
+    await panel.waitForSelector('#rec-controls:not([hidden])');
+    await panel.waitForTimeout(900);
+    await panel.click('#rec-pause');
+    ok((await panel.textContent('#rec-pause')) === 'Resume', 'Pause switches the button to Resume');
+    await panel.click('#rec-pause');
+    await panel.waitForTimeout(900);
+    await panel.click('#rec-send');
+    await panel.waitForFunction(() => !document.getElementById('heard').hidden, null, { timeout: 15000 });
+    ok(/Heard: where do I save this/.test(await panel.textContent('#heard')) && (await panel.inputValue('#q')) === 'where do I save this', 'transcript fills the box and shows "Heard: ..."');
+    ok(tr.length === 1 && tr[0].auth === 'Bearer test-token-123' && /^audio\//.test(tr[0].type) && tr[0].bytes > 0, 'transcribe called with bearer token, audio MIME and bytes');
+    for (let i = 0; i < 50 && requests.length === before; i++) await panel.waitForTimeout(300);
+    await panel.waitForFunction(() => document.getElementById('say').textContent === 'Here is what to do.', null, { timeout: 15000 });
+    ok(requests.length === before + 1 && requests[requests.length - 1].body.question === 'where do I save this', 'transcript sent to the guide, answer shown');
     console.log(`E2E passed: ${passed} checks`);
   } finally {
     await ctx.close().catch(() => {});

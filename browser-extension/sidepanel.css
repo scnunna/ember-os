@@ -21,3 +21,8 @@ button:disabled { opacity:.5; cursor:default; }
 .confirm.d2 { border-color:var(--bad); } .confirm p { margin:0 0 8px; }
 .refused { margin-top:8px; color:var(--bad); font-weight:600; }
 .ok { margin-top:8px; color:var(--amber-d); }
+#voice { margin-top:12px; } #voice .row { align-items:center; }
+button.big { min-height:48px; min-width:96px; font-size:15px; }
+#rec-time { font:700 18px ui-monospace, monospace; min-width:52px; }
+#rec.rec-on { background:var(--bad); border-color:var(--bad); color:#fff; }
+#heard { color:var(--amber-d); font-style:italic; margin:8px 0 0; }

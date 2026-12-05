@@ -21,7 +21,83 @@
 
   function dispatch(ev) { appr = A.reduce(appr, ev); render(); return appr; }
 
+  // ---- Voice: tap Record, tap Pause/Resume, tap Send or Discard. No hold-to-speak. ----
+  const R = globalThis.AmberRecorder;
+  let rs = R.create(), mr = null, stream = null, chunks = [], mime = '', startedAt = 0, accMs = 0, timer = null, permAsked = false;
+  const elapsed = () => accMs + (rs.phase === 'recording' ? Date.now() - startedAt : 0);
+  function renderVoice() {
+    $('rec').hidden = rs.phase !== 'idle'; $('rec-controls').hidden = rs.phase === 'idle';
+    $('rec-time').textContent = R.format(rs.ms);
+    const p = $('rec-pause'); p.textContent = rs.phase === 'paused' ? 'Resume' : 'Pause'; p.disabled = rs.capped;
+    $('rec-play').hidden = rs.phase !== 'paused';
+  }
+  function vdispatch(ev) { rs = R.reduce(rs, ev); renderVoice(); return rs; }
+  function releaseMic() { clearInterval(timer); timer = null; if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; mr = null; }
+  function stopRecorder() {
+    return new Promise((resolve) => {
+      if (!mr || mr.state === 'inactive') return resolve();
+      mr.addEventListener('stop', () => resolve(), { once: true }); mr.stop();
+    });
+  }
+  async function startRecording() {
+    if (permAsked) { /* never loop: one permission attempt per panel session unless it works */ }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      if (e && e.name === 'NotAllowedError' && !permAsked) {
+        permAsked = true; send({ type: 'openMicPermission' });
+        setStatus('I need the microphone. A new tab opened: click Allow there, then come back here and press Record again.', true);
+      } else if (e && e.name === 'NotAllowedError') {
+        setStatus('The microphone is still blocked. Allow it for Amber Guide in Chrome site settings, then press Record.', true);
+      } else setStatus('I could not use a microphone (' + (e && e.name || 'error') + ').', true);
+      return;
+    }
+    permAsked = false;
+    mime = R.pickMime((m) => MediaRecorder.isTypeSupported(m));
+    chunks = []; accMs = 0; startedAt = Date.now();
+    mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    mr.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+    mr.start(250);
+    vdispatch({ type: 'start' }); setStatus('Recording. Tap Pause, Send or Discard.');
+    timer = setInterval(() => {
+      const before = rs.phase; vdispatch({ type: 'tick', ms: elapsed() });
+      if (before === 'recording' && rs.phase === 'paused') { accMs = rs.ms; if (mr && mr.state === 'recording') mr.pause(); setStatus('That is 5 minutes. Tap Send or Discard.'); }
+    }, 200);
+  }
+  function togglePause() {
+    if (rs.phase === 'recording') { accMs = elapsed(); if (mr.state === 'recording') mr.pause(); vdispatch({ type: 'pause' }); setStatus('Paused.'); }
+    else if (rs.phase === 'paused' && !rs.capped) { startedAt = Date.now(); if (mr.state === 'paused') mr.resume(); vdispatch({ type: 'resume' }); setStatus('Recording. Tap Pause, Send or Discard.'); }
+  }
+  function blobToB64(blob) {
+    return new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(',')[1] || ''); f.onerror = rej; f.readAsDataURL(blob); });
+  }
+  async function sendRecording() {
+    vdispatch({ type: 'tick', ms: elapsed() }); // final reading (no-op when paused)
+    const final = R.reduce(rs, { type: 'send' });
+    await stopRecorder(); releaseMic();
+    const blob = new Blob(chunks, { type: mime || 'audio/webm' }); chunks = [];
+    rs = final; renderVoice(); $('rec-audio').hidden = true;
+    if (final.outcome === 'short') { setStatus("I didn't catch that. Try again.", true); return; }
+    setStatus('Listening to what you said...');
+    $('send').disabled = $('look').disabled = true;
+    const r = await send({ type: 'transcribe', b64: await blobToB64(blob), mime: (mime || 'audio/webm') });
+    $('send').disabled = $('look').disabled = false;
+    if (!r || r.error) { setStatus((r && r.error && r.error.message) || 'Something went wrong.', true); if (r && r.error && r.error.code === 'signin') $('signin').hidden = false; return; }
+    if (!r.text) { setStatus("I didn't catch that. Try again.", true); return; }
+    $('q').value = r.text; $('heard').textContent = 'Heard: ' + r.text; $('heard').hidden = false;
+    ask(r.text);
+  }
+  async function discardRecording() {
+    rs = R.reduce(rs, { type: 'discard' }); await stopRecorder(); releaseMic(); chunks = []; $('rec-audio').hidden = true; renderVoice(); setStatus('Discarded.');
+  }
+  function playBack() {
+    if (!chunks.length) return;
+    const a = $('rec-audio'); if (a.src) URL.revokeObjectURL(a.src);
+    a.src = URL.createObjectURL(new Blob(chunks, { type: mime || 'audio/webm' })); a.hidden = false; a.play().catch(() => {});
+  }
+
   async function ask(question) {
+    $('heard').hidden = !(question && $('heard').textContent.endsWith(question));
     setStatus('Looking at the tab...');
     $('send').disabled = $('look').disabled = true;
     try {
@@ -130,6 +206,12 @@
     if (tabId === appr.tabId && (info.url || info.status === 'loading')) dispatch({ type: 'tabChanged', tabId, url: info.url || tab.url });
   });
 
+  $('rec').addEventListener('click', startRecording);
+  $('rec-pause').addEventListener('click', togglePause);
+  $('rec-send').addEventListener('click', sendRecording);
+  $('rec-discard').addEventListener('click', discardRecording);
+  $('rec-play').addEventListener('click', playBack);
+  renderVoice();
   $('send').addEventListener('click', () => ask($('q').value.trim()));
   $('look').addEventListener('click', () => ask(''));
   $('open-lifeos').addEventListener('click', () => send({ type: 'openLifeOs' }));

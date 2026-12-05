@@ -136,7 +136,31 @@ async function withTab(msg, fn) {
   return fn(tab);
 }
 
+async function transcribe({ b64, mime }) {
+  const token = await getToken();
+  if (!token) return { error: { code: 'signin', message: 'Open Life OS and sign in, then come back.' } };
+  const bin = atob(String(b64 || '')); const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 190000);
+  try {
+    const res = await fetch((await getBase()) + '/api/transcribe', {
+      method: 'POST', signal: ctrl.signal,
+      headers: { 'Authorization': 'Bearer ' + token.access_token, 'Content-Type': mime || 'audio/webm' },
+      body: bytes,
+    });
+    let json = null; try { json = await res.json(); } catch (e) {}
+    if (res.status === 401) { await chrome.storage.session.remove('token'); return { error: { code: 'signin', message: 'Sign in to Life OS again, then come back.' } }; }
+    if (!res.ok) return { error: { code: 'server', message: (json && (json.message || (json.error && json.error.message))) || `Could not transcribe (${res.status}).` } };
+    return { text: String((json && json.text) || '').trim() };
+  } catch (e) {
+    return { error: { code: 'network', message: e.name === 'AbortError' ? 'Transcription took too long.' : 'I could not reach Life OS. Is the tailnet on?' } };
+  } finally { clearTimeout(timer); }
+}
+
 const handlers = {
+  transcribe: (m) => transcribe(m),
+  openMicPermission: async () => { await chrome.tabs.create({ url: chrome.runtime.getURL('permission.html') }); return { ok: true }; },
   status: () => status(),
   openLifeOs: async () => { await chrome.tabs.create({ url: await getBase() }); return { ok: true }; },
   ask: (m) => ask(m),

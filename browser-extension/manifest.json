@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Amber Guide",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Ask Amber what to do on the current tab. She explains, highlights where to click, and acts only after you approve each step.",
   "minimum_chrome_version": "114",
   "permissions": ["sidePanel", "activeTab", "scripting", "storage", "tabs"],
