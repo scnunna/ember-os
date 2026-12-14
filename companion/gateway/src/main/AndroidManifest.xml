@@ -11,6 +11,14 @@
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32" />
 
+    <!-- Talk to Amber (power button / Amber icon): the microphone is used only while a recording is visible on screen -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+        <package android:name="com.tailscale.ipn" />
+    </queries>
+
     <!-- Signature permission: only apps signed with the same key as this one (Amber Companion) can talk to the Gateway. -->
     <permission
         android:name="com.nunna.embergateway.permission.USE"
@@ -20,10 +28,29 @@
     <application
         android:allowBackup="false"
         android:icon="@drawable/ic_launcher"
-        android:label="@string/app_name"
+        android:label="@string/assistant_name"
         android:theme="@style/Theme.Gateway">
 
-        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
+        <!-- "Amber" icon, and the phone's digital assistant (hold the power button): an ACTION_ASSIST activity qualifies for the
+             assistant role without replacing the phone's speech recognizer, which a VoiceInteractionService would. -->
+        <activity
+            android:name=".AssistActivity"
+            android:exported="true"
+            android:label="@string/assistant_name"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".MainActivity" android:label="@string/app_name" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

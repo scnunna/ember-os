@@ -207,11 +207,7 @@ private fun TalkTab() {
     val pending by pendingTalk.collectAsState()
     val invalid by talkInvalid.collectAsState()
     var msg by remember { mutableStateOf<String?>(null) }
-    fun open(c: com.nunna.ambershared.AmberTalkConfig) {
-        val i = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(c.talkUrl)).addCategory(android.content.Intent.CATEGORY_BROWSABLE)
-        runCatching { ctx.startActivity(i) }.onFailure { msg = "No browser found to open Amber." }
-        GatewayStore.log(com.nunna.ambershared.AuditEntry(System.currentTimeMillis(), "AMBER_TALK", "GET", c.host, c.base + "/talk", 0L, "APPROVED", "opened in the browser by the owner"))
-    }
+    fun openAmber() { runCatching { ctx.startActivity(android.content.Intent(ctx, AssistActivity::class.java)) }.onFailure { msg = "Could not open Amber." } }
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (invalid) Card { Text("A link tried to set up Amber Talk but it was not valid, so it was ignored.", Modifier.padding(12.dp)) }
         pending?.let { h ->
@@ -233,9 +229,15 @@ private fun TalkTab() {
         val c = cfg
         if (c == null) Text("Not set up yet. On the laptop run: node amber-desk/amber-desk.mjs phone-link, and open that link here.", style = MaterialTheme.typography.bodySmall)
         else {
-            Button(onClick = { open(c) }, modifier = Modifier.fillMaxWidth().height(64.dp)) { Text("Talk to Amber", style = MaterialTheme.typography.titleMedium) }
+            Button(onClick = { openAmber() }, modifier = Modifier.fillMaxWidth().height(64.dp)) { Text("Talk to Amber", style = MaterialTheme.typography.titleMedium) }
             Text("Laptop: ${c.host}", style = MaterialTheme.typography.bodySmall)
-            Text("Needs: Tailscale on, the laptop awake with Amber running. The first time, Chrome asks for the microphone: tap Allow.", style = MaterialTheme.typography.bodySmall)
+            Text("Needs: Tailscale on, the laptop awake with Amber running. The first time, the phone asks for the microphone: tap Allow.", style = MaterialTheme.typography.bodySmall)
+            Text("Hold the power button for Amber", style = MaterialTheme.typography.titleMedium)
+            Text("1. Tap the button below and choose Amber as the default digital assistant app.\n2. In Settings > System > Gestures > Press & hold power button, choose Digital assistant.", style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick = {
+                runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)) }
+                    .onFailure { runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }.onFailure { msg = "Open Settings > Apps > Default apps > Digital assistant app." } }
+            }) { Text("Choose the default assistant") }
             OutlinedButton(onClick = { GatewayStore.clearTalk(); msg = "Removed." }) { Text("Remove link") }
         }
         msg?.let { Text(it) }

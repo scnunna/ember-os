@@ -12,8 +12,8 @@ android {
         applicationId = "com.nunna.embergateway"  // kept for compatibility (owner's installed apps/watch keep their data)
         minSdk = 31
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
     }
     buildTypes { release { isMinifyEnabled = false } }
     compileOptions {

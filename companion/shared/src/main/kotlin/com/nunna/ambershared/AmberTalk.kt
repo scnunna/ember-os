@@ -7,6 +7,8 @@ data class AmberTalkConfig(val base: String, val token: String) {
     val host: String get() = URI(base).host
     /** Opened in the phone's browser (Chrome gives the page the microphone over https). The laptop swaps the token for a cookie. */
     val talkUrl: String get() = "$base/talk?t=$token"
+    /** The voice assistant page (power button / Amber icon). "#listen" starts recording at once; nothing is sent before the owner taps Send. */
+    fun assistUrl(listen: Boolean): String = "$base/assist?t=$token" + if (listen) "#listen" else ""
 }
 
 object AmberTalkPolicy {
@@ -19,6 +21,13 @@ object AmberTalkPolicy {
         val b = LifeOsPolicy.normalizeBase(url) ?: return null
         return if (validToken(token.trim())) AmberTalkConfig(b, token.trim()) else null
     }
+
+    /** True only for pages of the saved laptop address (same https host and port): everything else opens outside Amber and never gets the microphone. */
+    fun sameSite(url: String, base: String): Boolean = runCatching {
+        val u = URI(url.trim()); val b = URI(base)
+        fun port(x: URI) = if (x.port == -1) 443 else x.port
+        u.scheme == "https" && u.rawUserInfo == null && u.host != null && u.host.equals(b.host, ignoreCase = true) && port(u) == port(b)
+    }.getOrDefault(false)
 
     /**
      * One-time setup link from the laptop: ambergateway://amber-talk?base=<urlencoded>&t=at_...

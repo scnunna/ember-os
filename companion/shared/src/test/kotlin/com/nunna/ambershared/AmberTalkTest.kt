@@ -25,4 +25,13 @@ class AmberTalkTest {
         assertNull(AmberTalkPolicy.config("https://twp.tail1234.ts.net:8772/talk", tok))
         assertFalse(AmberTalkPolicy.validToken("at_ABC"))
     }
+
+    @Test fun assistantPageAndSameSite() {
+        val c = AmberTalkPolicy.config("https://lap.tail1.ts.net:8772", "at_" + "a".repeat(32))!!
+        assertEquals("https://lap.tail1.ts.net:8772/assist?t=at_" + "a".repeat(32) + "#listen", c.assistUrl(true))
+        assertEquals(false, c.assistUrl(false).contains("#"))
+        for (ok in listOf("https://lap.tail1.ts.net:8772/talk", "https://LAP.tail1.ts.net:8772/")) assertEquals(ok, true, AmberTalkPolicy.sameSite(ok, c.base))
+        for (bad in listOf("http://lap.tail1.ts.net:8772/", "https://lap.tail1.ts.net/", "https://lap.tail1.ts.net:8410/", "https://lap.tail1.ts.net:8772@evil.example/",
+            "https://lap.tail1.ts.net.evil.example:8772/", "https://u@lap.tail1.ts.net:8772/", "javascript:alert(1)", "about:blank", "")) assertEquals(bad, false, AmberTalkPolicy.sameSite(bad, c.base))
+    }
 }

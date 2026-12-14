@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Amber Gateway</string>
+    <string name="assistant_name">Amber</string>
 </resources>
